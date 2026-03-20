@@ -1,0 +1,1978 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mathematical Foundations of Machine Learning</title>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500;600&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ── RESET & TOKENS ─────────────────────────────────── */
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --ink:#0f1117;--ink2:#374151;--ink3:#6b7280;
+  --paper:#fafaf8;--card:#ffffff;
+  --accent:#c0392b;--accent2:#1a1a5e;
+  --gold:#d4a017;--teal:#0d7377;
+  --border:#e5e5e0;
+  --mono:'JetBrains Mono',monospace;
+  --serif:'Lora',Georgia,serif;
+  --sans:'DM Sans',sans-serif;
+  --sidebar:280px;
+}
+html{scroll-behavior:smooth;}
+body{font-family:var(--sans);background:var(--paper);color:var(--ink);min-height:100vh;display:flex;flex-direction:column;}
+
+/* ── TOPBAR ─────────────────────────────────────────── */
+.topbar{
+  position:fixed;top:0;left:0;right:0;z-index:400;
+  background:var(--ink);color:#fff;
+  display:flex;align-items:center;gap:0;
+  height:52px;border-bottom:3px solid var(--accent);
+}
+.topbar-brand{
+  padding:0 24px;font-family:var(--serif);font-size:1rem;font-weight:700;
+  white-space:nowrap;border-right:1px solid #333;height:100%;display:flex;align-items:center;gap:8px;
+  color:#fff;letter-spacing:-.01em;
+}
+.topbar-brand span{color:var(--gold);font-style:italic;}
+.topbar-chapters{
+  display:flex;align-items:center;gap:0;overflow-x:auto;height:100%;
+  scrollbar-width:none;flex:1;
+}
+.topbar-chapters::-webkit-scrollbar{display:none;}
+.ch-tab{
+  font-family:var(--sans);font-size:0.72rem;font-weight:600;
+  padding:0 14px;height:100%;display:flex;align-items:center;
+  color:#9ca3af;cursor:pointer;border:none;background:none;
+  white-space:nowrap;letter-spacing:.03em;text-transform:uppercase;
+  border-bottom:3px solid transparent;margin-bottom:-3px;
+  transition:all .15s;
+}
+.ch-tab:hover{color:#fff;background:#1a1a2e;}
+.ch-tab.active{color:#fff;border-bottom-color:var(--gold);background:#1a1a2e;}
+.topbar-actions{margin-left:auto;padding:0 16px;display:flex;gap:8px;align-items:center;}
+.btn-sm{
+  font-family:var(--sans);font-size:0.72rem;font-weight:600;
+  padding:5px 12px;border-radius:3px;cursor:pointer;border:1px solid #444;
+  background:none;color:#ccc;transition:all .15s;white-space:nowrap;
+}
+.btn-sm:hover,.btn-sm.active{background:var(--accent);border-color:var(--accent);color:#fff;}
+
+/* ── LAYOUT ─────────────────────────────────────────── */
+.layout{display:flex;margin-top:52px;min-height:calc(100vh - 52px);}
+
+/* ── SIDEBAR ─────────────────────────────────────────── */
+.sidebar{
+  width:var(--sidebar);min-width:var(--sidebar);
+  position:sticky;top:52px;height:calc(100vh - 52px);
+  overflow-y:auto;background:#fff;
+  border-right:1px solid var(--border);
+  padding:20px 0;
+  scrollbar-width:thin;
+}
+.sidebar-ch{margin-bottom:4px;}
+.sidebar-ch-btn{
+  width:100%;text-align:left;padding:8px 20px;
+  font-family:var(--sans);font-size:0.8rem;font-weight:600;
+  color:var(--ink2);background:none;border:none;cursor:pointer;
+  display:flex;align-items:center;gap:8px;
+  transition:all .12s;
+  border-left:3px solid transparent;
+}
+.sidebar-ch-btn:hover{background:#f5f5f3;color:var(--ink);}
+.sidebar-ch-btn.active{color:var(--accent);border-left-color:var(--accent);background:#fdf0ef;}
+.sidebar-ch-num{
+  font-family:var(--mono);font-size:0.65rem;font-weight:600;
+  background:var(--ink2);color:#fff;padding:1px 5px;border-radius:2px;
+  min-width:20px;text-align:center;
+}
+.sidebar-ch-btn.active .sidebar-ch-num{background:var(--accent);}
+.sidebar-topics{padding:0 20px 8px 48px;display:none;}
+.sidebar-topics.open{display:block;}
+.sidebar-topic{
+  font-size:0.75rem;color:var(--ink3);padding:3px 0;cursor:pointer;
+  transition:color .12s;line-height:1.4;
+}
+.sidebar-topic:hover{color:var(--accent);}
+.sidebar-divider{height:1px;background:var(--border);margin:12px 20px;}
+.sidebar-label{font-size:0.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--ink3);padding:4px 20px;}
+
+/* ── MAIN CONTENT ────────────────────────────────────── */
+.main{flex:1;min-width:0;padding:40px 56px;max-width:860px;}
+
+/* ── CHAPTER PANELS ──────────────────────────────────── */
+.chapter{display:none;}
+.chapter.active{display:block;}
+
+/* ── TYPOGRAPHY ──────────────────────────────────────── */
+.chapter-eyebrow{
+  font-family:var(--mono);font-size:0.72rem;font-weight:600;
+  color:var(--accent);text-transform:uppercase;letter-spacing:.12em;
+  margin-bottom:10px;
+}
+.chapter-title{
+  font-family:var(--serif);font-size:2.2rem;font-weight:700;
+  color:var(--ink);line-height:1.2;margin-bottom:8px;letter-spacing:-.02em;
+}
+.chapter-sub{
+  font-size:1rem;color:var(--ink3);font-style:italic;
+  font-family:var(--serif);margin-bottom:32px;line-height:1.6;
+}
+.chapter-divider{
+  height:3px;width:48px;background:var(--accent);
+  margin-bottom:32px;border-radius:2px;
+}
+h2.sec{
+  font-family:var(--serif);font-size:1.35rem;font-weight:700;
+  color:var(--ink);margin:36px 0 12px;
+  padding-bottom:8px;border-bottom:1px solid var(--border);
+}
+h3.subsec{
+  font-family:var(--sans);font-size:1rem;font-weight:600;
+  color:var(--ink);margin:24px 0 8px;
+}
+p.body{
+  font-size:0.95rem;line-height:1.85;color:var(--ink2);
+  margin-bottom:14px;
+}
+
+/* ── DEFINITION BOX ──────────────────────────────────── */
+.def{
+  border-left:3px solid var(--accent2);background:#f0f4ff;
+  border-radius:0 6px 6px 0;padding:14px 18px;margin:16px 0;
+}
+.def-label{font-size:0.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--accent2);margin-bottom:4px;}
+.def p{font-size:0.9rem;line-height:1.75;color:var(--ink2);margin:0;}
+.def .fm{font-family:var(--mono);font-size:0.88rem;background:#dde8ff;padding:4px 8px;border-radius:3px;display:inline-block;margin-top:6px;}
+
+/* ── FORMULA BOX ─────────────────────────────────────── */
+.fbox{
+  background:var(--ink);color:#e2e8f0;border-radius:6px;
+  padding:16px 22px;margin:16px 0;
+  font-family:var(--mono);font-size:0.88rem;line-height:2.1;
+  white-space:pre-line;
+}
+.fbox .cm{color:#6b7280;font-style:italic;}
+.fbox .hi{color:var(--gold);font-weight:600;}
+.fbox .hl{color:#93c5fd;}
+
+/* ── EXAMPLE BOX ─────────────────────────────────────── */
+.ex{
+  background:#fffbeb;border:1px solid #fde68a;border-left:4px solid var(--gold);
+  border-radius:0 6px 6px 0;padding:14px 18px;margin:16px 0;font-size:0.88rem;
+}
+.ex-label{font-size:0.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#92400e;margin-bottom:6px;}
+.ex p{line-height:1.8;color:#374151;margin:0 0 6px;}
+.ex p:last-child{margin:0;}
+
+/* ── ML CONNECTION BOX ───────────────────────────────── */
+.mlbox{
+  background:#f0fdf4;border:1px solid #bbf7d0;border-left:4px solid var(--teal);
+  border-radius:0 6px 6px 0;padding:14px 18px;margin:16px 0;font-size:0.88rem;
+}
+.mlbox-label{font-size:0.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--teal);margin-bottom:4px;}
+.mlbox p{line-height:1.75;color:#1f4e3d;margin:0;}
+
+/* ── KEY INSIGHT ─────────────────────────────────────── */
+.insight{
+  background:linear-gradient(135deg,#1a1a5e 0%,#0f1117 100%);
+  color:#fff;border-radius:6px;padding:18px 22px;margin:20px 0;
+  font-size:0.9rem;line-height:1.8;
+}
+.insight-label{font-size:0.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--gold);margin-bottom:6px;}
+
+/* ── INTERACTIVE WIDGET ──────────────────────────────── */
+.widget{
+  border:2px solid var(--border);border-radius:8px;
+  padding:20px;margin:20px 0;background:#fff;
+}
+.widget-title{
+  font-family:var(--sans);font-size:0.82rem;font-weight:700;
+  text-transform:uppercase;letter-spacing:.06em;color:var(--ink3);
+  margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:8px;
+}
+.widget-title::before{content:'⚙';font-size:0.85rem;}
+.ctrl-row{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:12px;align-items:flex-end;}
+.ctrl{display:flex;flex-direction:column;gap:3px;}
+.ctrl label{font-size:0.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--ink3);}
+.ctrl input,.ctrl select{
+  font-family:var(--mono);font-size:0.84rem;padding:6px 10px;
+  border:1px solid #d1d5db;border-radius:4px;background:#fff;color:var(--ink);
+  width:110px;
+}
+.ctrl input[type=range]{width:160px;padding:4px 0;cursor:pointer;}
+.go-btn{
+  font-family:var(--sans);font-size:0.8rem;font-weight:700;
+  padding:7px 16px;background:var(--ink);color:#fff;border:none;
+  border-radius:4px;cursor:pointer;transition:background .15s;
+}
+.go-btn:hover{background:var(--accent);}
+.widget-out{
+  font-family:var(--mono);font-size:0.84rem;background:#f8fafc;
+  border:1px solid var(--border);border-radius:4px;padding:12px 14px;
+  min-height:40px;color:var(--ink);line-height:1.8;white-space:pre-line;
+  margin-top:10px;
+}
+canvas.wc{border:1px solid var(--border);border-radius:4px;background:#fff;display:block;width:100%;margin-top:10px;}
+
+/* ── KEY TERMS TABLE ─────────────────────────────────── */
+.terms{width:100%;border-collapse:collapse;margin:16px 0;font-size:0.85rem;}
+.terms th{background:var(--ink);color:#fff;padding:8px 12px;text-align:left;font-family:var(--mono);font-size:0.72rem;letter-spacing:.05em;}
+.terms td{padding:8px 12px;border-bottom:1px solid var(--border);vertical-align:top;}
+.terms td:first-child{font-family:var(--mono);font-weight:600;color:var(--accent);width:30%;}
+.terms tr:hover td{background:#f9f9f7;}
+
+/* ── SUMMARY CARD ────────────────────────────────────── */
+.summary-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin:16px 0;}
+.scard{border:1px solid var(--border);border-radius:6px;padding:14px;background:#fff;}
+.scard-title{font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--ink3);margin-bottom:6px;}
+.scard-val{font-family:var(--mono);font-size:0.9rem;color:var(--ink);font-weight:600;}
+
+/* ── PROGRESS BAR ────────────────────────────────────── */
+.progress-bar{
+  height:3px;background:var(--border);border-radius:2px;margin-bottom:32px;overflow:hidden;
+}
+.progress-fill{height:100%;background:var(--accent);border-radius:2px;transition:width .4s;}
+
+/* ── PRINT / PDF HINT ────────────────────────────────── */
+.print-hint{font-size:0.75rem;color:var(--ink3);text-align:right;margin-bottom:24px;font-style:italic;}
+
+/* ── TOC (landing) ───────────────────────────────────── */
+.toc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;margin:24px 0;}
+.toc-card{
+  border:1px solid var(--border);border-radius:8px;padding:20px;
+  cursor:pointer;transition:all .15s;background:#fff;
+  border-left:4px solid transparent;
+}
+.toc-card:hover{border-left-color:var(--accent);background:#fdf9f9;transform:translateY(-1px);}
+.toc-card-num{font-family:var(--mono);font-size:0.68rem;color:var(--ink3);margin-bottom:6px;font-weight:600;}
+.toc-card-title{font-family:var(--serif);font-size:1.05rem;font-weight:700;color:var(--ink);margin-bottom:6px;}
+.toc-card-desc{font-size:0.8rem;color:var(--ink3);line-height:1.6;}
+.toc-card-topics{margin-top:10px;display:flex;flex-wrap:wrap;gap:4px;}
+.topic-pill{font-size:0.68rem;padding:2px 8px;background:#f0f4ff;color:var(--accent2);border-radius:12px;font-weight:500;}
+
+@media(max-width:860px){
+  .sidebar{display:none;}
+  .main{padding:24px 20px;}
+  .chapter-title{font-size:1.6rem;}
+  .toc-grid{grid-template-columns:1fr;}
+}
+@media print{
+  .topbar,.sidebar,.topbar-actions{display:none!important;}
+  .main{padding:0;max-width:100%;}
+  .fbox{background:#f5f5f5;color:#000;border:1px solid #ccc;}
+}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="topbar-brand">Math<span>ML</span></div>
+  <div class="topbar-chapters">
+    <button class="ch-tab active" onclick="goTo('toc')">Contents</button>
+    <button class="ch-tab" onclick="goTo('ch1')">1 · Linear Algebra</button>
+    <button class="ch-tab" onclick="goTo('ch2')">2 · Calculus</button>
+    <button class="ch-tab" onclick="goTo('ch3')">3 · Probability</button>
+    <button class="ch-tab" onclick="goTo('ch4')">4 · Information Theory</button>
+    <button class="ch-tab" onclick="goTo('ch5')">5 · Linear Regression</button>
+    <button class="ch-tab" onclick="goTo('ch6')">6 · Classification</button>
+    <button class="ch-tab" onclick="goTo('ch7')">7 · Model Validation</button>
+    <button class="ch-tab" onclick="goTo('ch8')">8 · Neural Networks</button>
+    <button class="ch-tab" onclick="goTo('ch9')">9 · Statistical Foundations</button>
+  </div>
+  <div class="topbar-actions">
+    <button class="btn-sm" onclick="window.print()">⎙ Print</button>
+  </div>
+</div>
+
+<div class="layout">
+
+<!-- SIDEBAR -->
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-label">Chapters</div>
+  <div class="sidebar-ch"><button class="sidebar-ch-btn active" onclick="goTo('toc')"><span class="sidebar-ch-num">☰</span>Table of Contents</button></div>
+  <div class="sidebar-divider"></div>
+  <div id="sb-chapters"></div>
+</nav>
+
+<!-- MAIN -->
+<div class="main" id="main">
+
+<!-- ══════════ TABLE OF CONTENTS ══════════ -->
+<div class="chapter active" id="ch-toc">
+  <div class="chapter-eyebrow">Online Book</div>
+  <div class="chapter-title">Mathematical Foundations<br>of Machine Learning</div>
+  <div class="chapter-sub">A concise, interactive guide to the linear algebra, calculus, probability, and statistics behind modern ML algorithms.</div>
+  <div class="chapter-divider"></div>
+
+  <p class="body">Machine learning is built on a surprisingly small set of mathematical ideas. This book covers each one clearly, with definitions, worked examples, interactive calculators, and explicit connections to the ML algorithms that use them.</p>
+
+  <div class="toc-grid" id="toc-grid"></div>
+
+  <h2 class="sec">How to Use This Book</h2>
+  <p class="body">Each chapter is self-contained. If you have a linear algebra background, start at Chapter 2. If you are completely new, read in order. Each section ends with an <strong>ML Connection</strong> box explaining exactly where that concept appears in machine learning practice.</p>
+  <p class="body">Interactive widgets let you experiment with the formulas directly — change parameters and watch results update instantly.</p>
+</div>
+
+<!-- ══════════ CH 1: LINEAR ALGEBRA ══════════ -->
+<div class="chapter" id="ch-ch1">
+  <div class="chapter-eyebrow">Chapter 1</div>
+  <div class="chapter-title">Linear Algebra</div>
+  <div class="chapter-sub">Vectors, matrices, and the language of high-dimensional data — the notation in which every ML algorithm is written.</div>
+  <div class="chapter-divider"></div>
+  <div class="progress-bar"><div class="progress-fill" style="width:12%"></div></div>
+
+  <h2 class="sec">1.1 Scalars, Vectors, and Matrices</h2>
+  <div class="def">
+    <div class="def-label">Definitions</div>
+    <p><strong>Scalar</strong> — a single real number: x ∈ ℝ &nbsp;(e.g. learning rate η = 0.01)<br>
+    <strong>Vector</strong> — an ordered list of n scalars: <strong>x</strong> ∈ ℝⁿ &nbsp;(e.g. one training example with n features)<br>
+    <strong>Matrix</strong> — a 2-D array of m×n scalars: <strong>X</strong> ∈ ℝ<sup>m×n</sup> &nbsp;(e.g. a dataset of m examples, n features)<br>
+    <strong>Tensor</strong> — a generalisation to arbitrary dimensions (images: height × width × channels)</p>
+  </div>
+
+  <h2 class="sec">1.2 Vector Operations</h2>
+  <h3 class="subsec">Dot Product</h3>
+  <div class="fbox"><span class="hi">Dot product:</span>  <strong>a</strong>·<strong>b</strong> = Σᵢ aᵢbᵢ = ‖<strong>a</strong>‖ ‖<strong>b</strong>‖ cos θ
+
+<span class="cm">// θ = angle between the two vectors
+// If a·b = 0 → vectors are perpendicular (orthogonal)
+// If a·b > 0 → vectors point in the same general direction</span></div>
+  <div class="ex">
+    <div class="ex-label">Example — Feature Similarity</div>
+    <p><strong>a</strong> = [1, 2, 3], &nbsp; <strong>b</strong> = [4, 5, 6]<br>
+    <strong>a</strong>·<strong>b</strong> = 1×4 + 2×5 + 3×6 = 4 + 10 + 18 = <strong>32</strong></p>
+    <p>In a neural network, the pre-activation of one neuron is exactly a dot product: z = <strong>w</strong>·<strong>x</strong> + b</p>
+  </div>
+
+  <h3 class="subsec">Norms (Vector Length)</h3>
+  <div class="fbox"><span class="hi">L2 norm (Euclidean):</span>  ‖<strong>x</strong>‖₂ = √(Σᵢ xᵢ²)
+
+<span class="hi">L1 norm (Manhattan):</span>  ‖<strong>x</strong>‖₁ = Σᵢ |xᵢ|
+
+<span class="cm">// L2 → Ridge regularisation (penalises large weights smoothly)
+// L1 → Lasso regularisation (drives some weights to exactly 0 → sparsity)</span></div>
+
+  <h2 class="sec">1.3 Matrix Multiplication</h2>
+  <div class="fbox"><span class="hi">Matrix multiply:</span>  C = AB,  where Cᵢⱼ = Σₖ Aᵢₖ Bₖⱼ
+A ∈ ℝ<sup>m×k</sup>,  B ∈ ℝ<sup>k×n</sup>  →  C ∈ ℝ<sup>m×n</sup>
+
+<span class="cm">// One forward pass through a neural network layer:
+//   output = activation(W · input + b)
+// where W is the weight matrix and b is the bias vector</span></div>
+
+  <div class="mlbox">
+    <div class="mlbox-label">ML Connection</div>
+    <p>The entire forward pass of a deep neural network is a sequence of matrix multiplications followed by element-wise non-linearities. GPU hardware is optimised for exactly these operations, which is why GPUs accelerate ML.</p>
+  </div>
+
+  <h2 class="sec">1.4 Eigenvalues and Eigenvectors</h2>
+  <div class="def">
+    <div class="def-label">Definition</div>
+    <p>A non-zero vector <strong>v</strong> is an <strong>eigenvector</strong> of matrix A with <strong>eigenvalue</strong> λ if:<br><br>
+    A<strong>v</strong> = λ<strong>v</strong><br><br>
+    The matrix A only stretches or flips <strong>v</strong>, without rotating it. λ tells you the scale factor.</p>
+  </div>
+
+  <div class="mlbox">
+    <div class="mlbox-label">ML Connection — PCA</div>
+    <p>Principal Component Analysis (PCA) finds the eigenvectors of the data covariance matrix. The eigenvector with the largest eigenvalue points in the direction of maximum variance. Projecting data onto the top-k eigenvectors gives the best k-dimensional representation — used for dimensionality reduction and visualisation.</p>
+  </div>
+
+  <h2 class="sec">1.5 Linear Algebra as the Language of High-Dimensional Data</h2>
+  <p class="body">In machine learning, almost every object is high-dimensional. A single image with 256×256 pixels and 3 colour channels is a vector in ℝ<sup>196,608</sup>. A sentence embedded with BERT lives in ℝ<sup>768</sup>. A patient's electronic health record might have thousands of features. Linear algebra gives us the tools to reason about these spaces — without ever needing to visualise them.</p>
+
+  <div class="insight">
+    <div class="insight-label">Why Linear Algebra is the Right Language</div>
+    <strong>One data point = one vector.</strong> All n points together = one matrix X ∈ ℝ<sup>n×d</sup>. Every operation on the dataset becomes a matrix operation:<br><br>
+    — Centring data: X ← X − 1μᵀ &nbsp;&nbsp;(subtract mean vector from each row)<br>
+    — Projecting to lower dimension: Z = XW where W ∈ ℝ<sup>d×k</sup><br>
+    — Computing all pairwise distances: D = ‖xᵢ−xⱼ‖ derived from XᵀX<br>
+    — Neural network forward pass: A = σ(XWᵀ + b) for an entire batch at once<br><br>
+    The same notation works whether d = 2 or d = 1,000,000. Linear algebra is scale-invariant by design.
+  </div>
+
+  <div class="def">
+    <div class="def-label">Geometric Interpretation in High Dimensions</div>
+    <p>Even though we cannot visualise ℝ<sup>1000</sup>, the geometric language of linear algebra carries over perfectly:<br><br>
+    <strong>Distance</strong> = ‖<strong>x</strong> − <strong>y</strong>‖₂ — how far apart two points are<br>
+    <strong>Angle</strong> = cos θ = <strong>x</strong>·<strong>y</strong> / (‖<strong>x</strong>‖‖<strong>y</strong>‖) — how similar two directions are<br>
+    <strong>Projection</strong> = (<strong>x</strong>·<strong>w</strong>/‖<strong>w</strong>‖²)<strong>w</strong> — shadow of <strong>x</strong> onto direction <strong>w</strong><br>
+    <strong>Subspace</strong> = span of k vectors — a k-dimensional "flat" inside ℝ<sup>d</sup><br><br>
+    PCA finds the subspace that best preserves distances. SVM finds the hyperplane that best separates classes. Neural networks learn a sequence of linear subspaces interleaved with nonlinearities. All of these are geometric operations, expressed in the algebraic language of matrices and vectors.</p>
+  </div>
+
+  <div class="fbox"><span class="hi">The Curse of Dimensionality — why high d is hard:</span>
+Volume of d-dimensional unit ball → 0 as d → ∞
+  (most volume is near the surface, not the centre)
+
+Fraction of data within distance ε of a query point → 0
+  (data becomes sparse — k-NN struggles in high d)
+
+Distance concentration: max/min distance ratio → 1
+  (all points seem equally distant — distances become meaningless)
+
+<span class="hi">Remedies:</span>
+Dimensionality reduction (PCA, t-SNE, UMAP)
+Feature selection (Lasso, tree importance)
+Kernel methods (SVM) — work in high d implicitly</div>
+
+  <div class="mlbox">
+    <div class="mlbox-label">ML Connection — Every Algorithm in Matrix Form</div>
+    <p>Linear regression: <strong>ŷ</strong> = X<strong>w</strong> &nbsp;·&nbsp; OLS: <strong>w</strong>* = (XᵀX)⁻¹Xᵀ<strong>y</strong><br>
+    Neural network layer: <strong>a</strong> = σ(W<strong>x</strong> + <strong>b</strong>)<br>
+    PCA: eigendecomposition of XᵀX / (n−1)<br>
+    k-NN: compute D = all pairwise ‖xᵢ − xⱼ‖<br>
+    SVM: solve dual involving all dot products xᵢᵀxⱼ<br><br>
+    In every case the data matrix X is the starting point. Mastering how to manipulate X — its transpose, its inverse, its decompositions — is mastering ML.</p>
+  </div>
+
+  <h2 class="sec">1.6 Interactive: Dot Product &amp; Norm Calculator</h2>
+  <div class="widget">
+    <div class="widget-title">Vector Calculator</div>
+    <div class="ctrl-row">
+      <div class="ctrl"><label>Vector a (comma-separated)</label><input type="text" id="la-a" value="1,2,3" style="width:180px;"></div>
+      <div class="ctrl"><label>Vector b (comma-separated)</label><input type="text" id="la-b" value="4,5,6" style="width:180px;"></div>
+      <button class="go-btn" onclick="calcVec()">Compute</button>
+    </div>
+    <div class="widget-out" id="la-out">—</div>
+  </div>
+
+  <h2 class="sec">1.7 Key Terms</h2>
+  <table class="terms">
+    <tr><th>Term</th><th>Meaning</th><th>Where in ML</th></tr>
+    <tr><td>vector <strong>x</strong> ∈ ℝᵈ</td><td>One data point with d features</td><td>Every ML model</td></tr>
+    <tr><td>matrix X ∈ ℝⁿˣᵈ</td><td>Full dataset: n points, d features</td><td>Batch computations, OLS</td></tr>
+    <tr><td>dot product</td><td>Sum of element-wise products</td><td>Neuron pre-activation, cosine similarity</td></tr>
+    <tr><td>L2 norm</td><td>Euclidean length of a vector</td><td>Distance, Ridge regularisation</td></tr>
+    <tr><td>projection</td><td>Shadow of one vector onto another</td><td>PCA, OLS, attention</td></tr>
+    <tr><td>eigenvalue λ</td><td>Stretch factor along eigenvector</td><td>PCA, spectral methods</td></tr>
+    <tr><td>SVD</td><td>A = UΣVᵀ decomposition</td><td>Recommender systems, image compression</td></tr>
+  </table>
+</div>
+
+<!-- ══════════ CH 2: CALCULUS ══════════ -->
+<div class="chapter" id="ch-ch2">
+  <div class="chapter-eyebrow">Chapter 2</div>
+  <div class="chapter-title">Calculus &amp; Optimisation</div>
+  <div class="chapter-sub">Derivatives measure how functions change; optimisation uses them to find the best parameters.</div>
+  <div class="chapter-divider"></div>
+  <div class="progress-bar"><div class="progress-fill" style="width:25%"></div></div>
+
+  <h2 class="sec">2.1 Derivatives</h2>
+  <p class="body">The derivative f′(x) measures the instantaneous rate of change of f at x — the slope of the tangent line.</p>
+  <div class="fbox"><span class="hi">Essential rules:</span>
+Power:    d/dx [xⁿ] = n xⁿ⁻¹
+Product:  d/dx [fg] = f′g + fg′
+Chain:    d/dx [f(g(x))] = f′(g(x)) · g′(x)
+
+<span class="cm">// Chain rule is the mathematical engine of backpropagation</span>
+
+<span class="hi">Common functions:</span>
+d/dx [eˣ] = eˣ
+d/dx [ln x] = 1/x
+d/dx [sigmoid(x)] = sigmoid(x)·(1 − sigmoid(x))</div>
+
+  <h2 class="sec">2.2 Partial Derivatives and Gradients</h2>
+  <div class="def">
+    <div class="def-label">Gradient</div>
+    <p>For a function f(x₁, x₂, …, xₙ), the <strong>gradient</strong> ∇f is the vector of all partial derivatives:</p>
+    <p class="fm">∇f = [∂f/∂x₁, ∂f/∂x₂, …, ∂f/∂xₙ]ᵀ</p>
+    <p style="margin-top:8px;">The gradient points in the direction of <em>steepest ascent</em>. Moving opposite to it leads to steepest descent.</p>
+  </div>
+
+  <h2 class="sec">2.3 Gradient Descent</h2>
+  <div class="fbox"><span class="hi">Update rule:</span>
+θ ← θ − η · ∇L(θ)
+
+<span class="cm">// θ  = parameters (weights) being optimised
+// η  = learning rate (step size, e.g. 0.01)
+// L  = loss function (what we want to minimise)
+// ∇L = gradient of loss with respect to θ</span>
+
+<span class="hi">Variants:</span>
+Batch GD:     use all training examples per step  (stable, slow)
+Stochastic:   use 1 example per step             (noisy, fast)
+Mini-batch:   use batch of 32-256 examples       (used in practice)</div>
+
+  <div class="insight">
+    <div class="insight-label">Key Insight</div>
+    Gradient descent does not find the global minimum in general — only a local one. For convex loss functions (like linear regression MSE), any local minimum is the global minimum. For neural networks the loss surface has many local minima, but in practice they tend to have similar loss values for large enough networks.
+  </div>
+
+  <h2 class="sec">2.4 The Chain Rule in Backpropagation</h2>
+  <p class="body">Consider a two-layer network with loss L, output ŷ, pre-activation z, and weight w:</p>
+  <div class="fbox">L = loss(ŷ),  ŷ = σ(z),  z = wx + b
+
+∂L/∂w = ∂L/∂ŷ · ∂ŷ/∂z · ∂z/∂w
+       = loss′(ŷ) · σ′(z) · x
+
+<span class="cm">// Backpropagation applies the chain rule layer-by-layer
+// going backwards from the loss to each weight
+// This is why it is called "backpropagation of gradients"</span></div>
+
+  <h2 class="sec">2.5 Interactive: Gradient Descent Visualisation</h2>
+  <div class="widget">
+    <div class="widget-title">Gradient Descent on f(x) = x² + 2x + 1</div>
+    <div class="ctrl-row">
+      <div class="ctrl"><label>Starting x</label><input type="number" id="gd-x0" value="4" step="0.5" style="width:90px;"></div>
+      <div class="ctrl"><label>Learning rate η</label><input type="number" id="gd-lr" value="0.3" step="0.05" min="0.01" max="0.99" style="width:90px;"></div>
+      <div class="ctrl"><label>Steps</label><input type="number" id="gd-steps" value="15" min="1" max="40" style="width:80px;"></div>
+      <button class="go-btn" onclick="runGD()">Run</button>
+    </div>
+    <canvas class="wc" id="gd-canvas" width="700" height="220"></canvas>
+    <div class="widget-out" id="gd-out">—</div>
+  </div>
+
+  <h2 class="sec">2.5 Constrained Optimisation and the KKT Conditions</h2>
+  <p class="body">Gradient descent minimises a function freely. But many ML problems require minimising a function <em>subject to constraints</em> — the most important being the Support Vector Machine. The <strong>Karush–Kuhn–Tucker (KKT) conditions</strong> are the necessary conditions for optimality in constrained problems, and they are the direct generalisation of "gradient = 0" to the constrained case.</p>
+
+  <div class="def">
+    <div class="def-label">Lagrangian and KKT Conditions</div>
+    <p>For the constrained problem: &nbsp; <strong>min</strong> f(<strong>x</strong>) &nbsp; subject to &nbsp; gᵢ(<strong>x</strong>) ≤ 0</p>
+    <p>Introduce a <strong>Lagrange multiplier</strong> αᵢ ≥ 0 for each constraint. The <strong>Lagrangian</strong> is:</p>
+    <p class="fm">L(<strong>x</strong>, α) = f(<strong>x</strong>) + Σᵢ αᵢ gᵢ(<strong>x</strong>)</p>
+    <p style="margin-top:10px;">A point <strong>x</strong>* is optimal if and only if all four KKT conditions hold:</p>
+  </div>
+
+  <div class="fbox"><span class="hi">KKT Conditions (4 conditions, all must hold at optimum):</span>
+
+1. Stationarity:        ∇f(<strong>x</strong>*) + Σᵢ αᵢ ∇gᵢ(<strong>x</strong>*) = 0
+   <span class="cm">// gradient of Lagrangian is zero — like "gradient = 0" for unconstrained problems</span>
+
+2. Primal feasibility:  gᵢ(<strong>x</strong>*) ≤ 0   for all i
+   <span class="cm">// the solution actually satisfies all constraints</span>
+
+3. Dual feasibility:    αᵢ ≥ 0   for all i
+   <span class="cm">// multipliers must be non-negative (inequality constraints)</span>
+
+4. Complementary slackness:  αᵢ · gᵢ(<strong>x</strong>*) = 0   for all i
+   <span class="cm">// for each constraint: either αᵢ = 0 (constraint is inactive, "not binding")
+   //                         or gᵢ(x*) = 0 (constraint is active, "on the boundary")
+   //                         — both cannot be non-zero simultaneously</span></div>
+
+  <div class="insight">
+    <div class="insight-label">Key Insight — Complementary Slackness</div>
+    Condition 4 is the most important for intuition. It says every constraint is either:<br><br>
+    <strong>(a) Inactive</strong> — the solution is in the interior, the constraint is irrelevant (αᵢ = 0, multiplier is zero).<br>
+    <strong>(b) Active</strong> — the solution is on the constraint boundary, the constraint is binding (gᵢ = 0).<br><br>
+    In SVM this means: most training points are irrelevant to the solution (αᵢ = 0). Only the points on the margin boundary matter. These are the <strong>support vectors</strong> — the small subset of training points that define the classifier entirely.
+  </div>
+
+  <h2 class="sec">2.6 KKT in Action: Support Vector Machine (SVM)</h2>
+  <p class="body">SVM finds the hyperplane that separates two classes with the <em>maximum margin</em>. The margin is the distance between the two parallel boundary planes — wider margin = better generalisation. This is a constrained optimisation problem solved via KKT.</p>
+
+  <div class="fbox"><span class="hi">Hard-Margin SVM:</span>
+Primal:   min   (1/2)‖<strong>w</strong>‖²
+          <strong>w</strong>,b
+          s.t.  yᵢ(<strong>w</strong>ᵀ<strong>x</strong>ᵢ + b) ≥ 1   for all i
+
+<span class="cm">// Minimise ‖w‖ → maximise margin 2/‖w‖
+// Constraints: every point correctly classified with confidence ≥ 1
+// yᵢ ∈ {−1, +1},  decision boundary: w·x + b = 0</span>
+
+<span class="hi">Lagrangian:</span>
+L(<strong>w</strong>, b, α) = (1/2)‖<strong>w</strong>‖² − Σᵢ αᵢ[yᵢ(<strong>w</strong>ᵀ<strong>x</strong>ᵢ + b) − 1]   where αᵢ ≥ 0
+
+<span class="hi">Applying KKT stationarity (∂L/∂w = 0, ∂L/∂b = 0):</span>
+<strong>w</strong>  = Σᵢ αᵢ yᵢ <strong>x</strong>ᵢ        <span class="cm">// w is a linear combination of training points!</span>
+0  = Σᵢ αᵢ yᵢ            <span class="cm">// multipliers and labels balance out</span>
+
+<span class="hi">Complementary slackness:</span>
+αᵢ[yᵢ(<strong>w</strong>ᵀ<strong>x</strong>ᵢ + b) − 1] = 0
+
+<span class="cm">// αᵢ > 0 only when yᵢ(w·xᵢ+b) = 1 → point is ON the margin → support vector
+// αᵢ = 0 for all other points → they don't affect w at all</span>
+
+<span class="hi">Margin:</span>  2 / ‖<strong>w</strong>‖   <span class="cm">// distance between the two margin hyperplanes</span></div>
+
+  <div class="def">
+    <div class="def-label">The Dual Problem and the Kernel Trick</div>
+    <p>Substituting the KKT conditions back into L gives the <strong>dual problem</strong> — maximise over α instead of minimise over <strong>w</strong>:</p>
+    <p class="fm">max Σᵢ αᵢ − (1/2) Σᵢ Σⱼ αᵢ αⱼ yᵢ yⱼ (<strong>x</strong>ᵢ · <strong>x</strong>ⱼ)</p>
+    <p style="margin-top:8px;">The data only appears as dot products <strong>x</strong>ᵢ · <strong>x</strong>ⱼ. Replacing this with a <strong>kernel function</strong> K(<strong>x</strong>ᵢ, <strong>x</strong>ⱼ) allows SVM to find non-linear boundaries without explicitly computing high-dimensional feature maps:</p>
+    <p class="fm">Linear:    K(<strong>a</strong>,<strong>b</strong>) = <strong>a</strong>ᵀ<strong>b</strong>
+RBF/Gaussian: K(<strong>a</strong>,<strong>b</strong>) = exp(−‖<strong>a</strong>−<strong>b</strong>‖² / 2σ²)
+Polynomial:   K(<strong>a</strong>,<strong>b</strong>) = (1 + <strong>a</strong>ᵀ<strong>b</strong>)ᵈ</p>
+  </div>
+
+  <div class="ex">
+    <div class="ex-label">Soft-Margin SVM — Handling Non-Separable Data</div>
+    <p>Real data is rarely perfectly separable. Introduce <strong>slack variables</strong> ξᵢ ≥ 0 that allow margin violations:</p>
+    <p>min &nbsp; (1/2)‖<strong>w</strong>‖² + C Σᵢ ξᵢ &nbsp;&nbsp; s.t. &nbsp; yᵢ(<strong>w</strong>ᵀ<strong>x</strong>ᵢ + b) ≥ 1 − ξᵢ, &nbsp; ξᵢ ≥ 0</p>
+    <p><strong>C</strong> is the regularisation hyperparameter:<br>
+    Large C → penalise violations heavily → narrow margin, fits training data tightly (low bias, high variance)<br>
+    Small C → allow more violations → wide margin, more robust (high bias, low variance)</p>
+    <p>The KKT conditions for soft-margin SVM add one more complementary slackness condition per slack variable, but the structure is identical.</p>
+  </div>
+
+  <div class="mlbox">
+    <div class="mlbox-label">ML Connection — Why KKT Matters Beyond SVM</div>
+    <p>KKT conditions appear wherever constrained optimisation does in ML:<br>
+    <strong>Lasso</strong>: L1 regularisation imposes a constraint ‖<strong>w</strong>‖₁ ≤ t → KKT sparsity conditions explain why some weights go to exactly 0.<br>
+    <strong>Sparse coding</strong>: finding sparse representations under a reconstruction constraint.<br>
+    <strong>Policy optimisation in RL</strong>: trust-region methods (TRPO) impose a KL-divergence constraint solved via KKT.<br>
+    <strong>Duality</strong>: in any convex problem, the KKT dual often has a cleaner structure — as in SVM, where the dual exposes the kernel trick.</p>
+  </div>
+
+  <h2 class="sec">2.7 Interactive: SVM Margin &amp; Kernel Calculator</h2>
+  <div class="widget">
+    <div class="widget-title">SVM — Kernel Values and Margin</div>
+    <div class="ctrl-row">
+      <div class="ctrl"><label>Point a</label><input type="text" id="svm-a" value="1,2" style="width:120px;"></div>
+      <div class="ctrl"><label>Point b</label><input type="text" id="svm-b" value="3,4" style="width:120px;"></div>
+      <div class="ctrl"><label>Kernel</label>
+        <select id="svm-ker" style="width:120px;">
+          <option value="linear">Linear</option>
+          <option value="rbf" selected>RBF / Gaussian</option>
+          <option value="poly">Polynomial</option>
+        </select>
+      </div>
+      <div class="ctrl"><label>σ (RBF) / d (Poly)</label><input type="number" id="svm-param" value="1" min="0.1" step="0.1" style="width:80px;"></div>
+      <button class="go-btn" onclick="calcSVM()">Calculate</button>
+    </div>
+    <div class="ctrl-row">
+      <div class="ctrl"><label>w (comma-sep, for margin)</label><input type="text" id="svm-w" value="1,0" style="width:130px;"></div>
+      <button class="go-btn" onclick="calcSVM()">Update Margin</button>
+    </div>
+    <canvas class="wc" id="svm-canvas" width="700" height="200"></canvas>
+    <div class="widget-out" id="svm-out">—</div>
+  </div>
+
+  <h2 class="sec">2.8 Key Terms</h2>
+  <table class="terms">
+    <tr><th>Term</th><th>Meaning</th><th>Where in ML</th></tr>
+    <tr><td>derivative f′</td><td>Instantaneous rate of change</td><td>Loss minimisation</td></tr>
+    <tr><td>gradient ∇f</td><td>Vector of partial derivatives</td><td>Weight updates</td></tr>
+    <tr><td>chain rule</td><td>Derivative of composed functions</td><td>Backpropagation</td></tr>
+    <tr><td>learning rate η</td><td>Step size in gradient descent</td><td>All optimisers</td></tr>
+    <tr><td>Lagrangian L</td><td>Objective + constraint terms</td><td>SVM, constrained optimisation</td></tr>
+    <tr><td>KKT conditions</td><td>4 necessary conditions for constrained optimum</td><td>SVM, Lasso, TRPO</td></tr>
+    <tr><td>support vectors</td><td>Training points on the margin (αᵢ &gt; 0)</td><td>SVM — define the classifier</td></tr>
+    <tr><td>kernel K(a,b)</td><td>Implicit dot product in feature space</td><td>Non-linear SVM, kernel methods</td></tr>
+    <tr><td>margin 2/‖w‖</td><td>Width of separation band</td><td>SVM objective to maximise</td></tr>
+    <tr><td>convex function</td><td>Bowl-shaped, one global minimum</td><td>SVM, logistic regression</td></tr>
+  </table>
+</div>
+
+<!-- ══════════ CH 3: PROBABILITY ══════════ -->
+<div class="chapter" id="ch-ch3">
+  <div class="chapter-eyebrow">Chapter 3</div>
+  <div class="chapter-title">Probability &amp; Statistics</div>
+  <div class="chapter-sub">Quantifying uncertainty — the foundation of probabilistic machine learning.</div>
+  <div class="chapter-divider"></div>
+  <div class="progress-bar"><div class="progress-fill" style="width:37%"></div></div>
+
+  <h2 class="sec">3.1 Probability Basics</h2>
+  <div class="fbox"><span class="hi">Key rules:</span>
+Complement:     P(Aᶜ) = 1 − P(A)
+Addition:       P(A∪B) = P(A) + P(B) − P(A∩B)
+Conditional:    P(A|B) = P(A∩B) / P(B)
+Independence:   P(A∩B) = P(A)·P(B)    <span class="cm">// when A ⊥ B</span>
+Bayes' rule:    P(B|A) = P(A|B)·P(B) / P(A)</div>
+
+  <h2 class="sec">3.2 Key Distributions for ML</h2>
+  <div class="fbox"><span class="hi">Bernoulli(p):</span>  P(X=1)=p,  P(X=0)=1−p   <span class="cm">// binary classification label</span>
+<span class="hi">Binomial(n,p):</span>  P(X=k) = C(n,k) pᵏ(1−p)ⁿ⁻ᵏ
+
+<span class="hi">Gaussian N(μ,σ²):</span>
+  f(x) = (1/σ√(2π)) exp[−(x−μ)²/(2σ²)]
+  Mean = μ,  Variance = σ²
+  <span class="cm">// Model for measurement error, natural variation, weight initialisation</span>
+
+<span class="hi">Poisson(λ):</span>  P(X=k) = e⁻λ λᵏ/k!   <span class="cm">// rare event counts</span></div>
+
+  <h2 class="sec">3.3 Maximum Likelihood Estimation (MLE)</h2>
+  <div class="def">
+    <div class="def-label">Core Idea</div>
+    <p>Given data {x₁,…,xₙ} and a parametric model p(x|θ), find θ that makes the observed data most probable:<br><br>
+    θ̂ = argmax_θ &nbsp; Π_i p(xᵢ|θ) &nbsp;= argmax_θ &nbsp; Σᵢ log p(xᵢ|θ)</p>
+    <p style="margin-top:8px;">Taking the log converts the product to a sum (log-likelihood), which is numerically stable and easier to differentiate.</p>
+  </div>
+
+  <div class="ex">
+    <div class="ex-label">Example — Gaussian MLE</div>
+    <p>For data assumed to be i.i.d. Gaussian, maximising the log-likelihood gives:</p>
+    <p>μ̂ = (1/n)Σᵢ xᵢ &nbsp;&nbsp;(the sample mean)<br>
+    σ̂² = (1/n)Σᵢ (xᵢ − μ̂)² &nbsp;&nbsp;(the sample variance)</p>
+    <p>MLE recovers the intuitive estimators — but it can overfit when n is small.</p>
+  </div>
+
+  <div class="mlbox">
+    <div class="mlbox-label">ML Connection</div>
+    <p>Training a model by minimising Mean Squared Error is equivalent to MLE under a Gaussian noise assumption. Minimising cross-entropy loss is equivalent to MLE for a Bernoulli (binary) or Categorical (multiclass) likelihood. Every standard loss function has a probabilistic interpretation via MLE.</p>
+  </div>
+
+  <h2 class="sec">3.4 Interactive: Bayes' Rule Calculator</h2>
+  <div class="widget">
+    <div class="widget-title">Bayes' Rule — Posterior from Prior and Likelihood</div>
+    <div class="ctrl-row">
+      <div class="ctrl"><label>P(B) prior</label><input type="number" id="bay-pb" value="0.01" min="0.001" max="0.999" step="0.001"></div>
+      <div class="ctrl"><label>P(A|B) sensitivity</label><input type="number" id="bay-pab" value="0.95" min="0" max="1" step="0.01"></div>
+      <div class="ctrl"><label>P(A|Bᶜ) false pos.</label><input type="number" id="bay-pabc" value="0.05" min="0" max="1" step="0.01"></div>
+      <button class="go-btn" onclick="calcBayes()">Calculate</button>
+    </div>
+    <div class="widget-out" id="bay-out">—</div>
+  </div>
+</div>
+
+<!-- ══════════ CH 4: INFORMATION THEORY ══════════ -->
+<div class="chapter" id="ch-ch4">
+  <div class="chapter-eyebrow">Chapter 4</div>
+  <div class="chapter-title">Information Theory</div>
+  <div class="chapter-sub">Measuring uncertainty, surprise, and the cost of wrong predictions.</div>
+  <div class="chapter-divider"></div>
+  <div class="progress-bar"><div class="progress-fill" style="width:50%"></div></div>
+
+  <h2 class="sec">4.1 Entropy</h2>
+  <div class="def">
+    <div class="def-label">Shannon Entropy</div>
+    <p>Entropy H(X) measures the average surprise (uncertainty) in a distribution:</p>
+    <p class="fm">H(X) = −Σₓ p(x) log₂ p(x) &nbsp;&nbsp;[bits]</p>
+    <p style="margin-top:8px;">H = 0 when the outcome is certain (p=1 for one outcome). H is maximised when all outcomes are equally likely.</p>
+  </div>
+  <div class="ex">
+    <div class="ex-label">Example</div>
+    <p>Fair coin: H = −(0.5 log₂ 0.5 + 0.5 log₂ 0.5) = <strong>1 bit</strong></p>
+    <p>Biased coin P(H)=0.9: H = −(0.9 log₂ 0.9 + 0.1 log₂ 0.1) ≈ <strong>0.469 bits</strong></p>
+    <p>Decision trees split on the feature that reduces entropy (information gain) the most.</p>
+  </div>
+
+  <h2 class="sec">4.2 Cross-Entropy</h2>
+  <div class="fbox"><span class="hi">Cross-entropy H(p,q):</span>
+H(p,q) = −Σₓ p(x) log q(x)
+
+<span class="cm">// p = true distribution (one-hot label in classification)
+// q = predicted distribution (model output after softmax)
+// Cross-entropy ≥ H(p); equality when q = p (perfect prediction)</span>
+
+<span class="hi">Binary cross-entropy (BCE):</span>
+L = −[y log ŷ + (1−y) log(1−ŷ)]
+
+<span class="cm">// y ∈ {0,1}: true label
+// ŷ ∈ (0,1): predicted probability
+// This is the standard loss for binary classification</span></div>
+
+  <h2 class="sec">4.3 KL Divergence</h2>
+  <div class="fbox"><span class="hi">KL divergence:</span>
+KL(P ‖ Q) = Σₓ P(x) log[P(x)/Q(x)]
+
+<span class="cm">// Measures how much Q differs from P
+// KL ≥ 0 always;  KL = 0 iff P = Q
+// NOT symmetric: KL(P‖Q) ≠ KL(Q‖P)</span>
+
+Cross-entropy = Entropy + KL:
+H(p,q) = H(p) + KL(p ‖ q)
+
+<span class="cm">// Minimising cross-entropy is the same as minimising KL divergence
+// (since H(p) is constant when p is the fixed true distribution)</span></div>
+
+  <div class="mlbox">
+    <div class="mlbox-label">ML Connection</div>
+    <p><strong>Decision Trees</strong> use information gain (entropy reduction) to choose splits. <strong>Neural networks</strong> minimise cross-entropy loss for classification — equivalent to minimising KL divergence from predicted to true distribution. <strong>Variational Autoencoders (VAE)</strong> minimise a KL term in their loss explicitly.</p>
+  </div>
+
+  <h2 class="sec">4.4 Interactive: Entropy Calculator</h2>
+  <div class="widget">
+    <div class="widget-title">Entropy &amp; Cross-Entropy</div>
+    <div class="ctrl-row">
+      <div class="ctrl"><label>True probs p (comma-sep)</label><input type="text" id="ent-p" value="0.7,0.2,0.1" style="width:180px;"></div>
+      <div class="ctrl"><label>Predicted probs q (comma-sep)</label><input type="text" id="ent-q" value="0.6,0.3,0.1" style="width:180px;"></div>
+      <button class="go-btn" onclick="calcEntropy()">Calculate</button>
+    </div>
+    <div class="widget-out" id="ent-out">—</div>
+  </div>
+</div>
+
+<!-- ══════════ CH 5: LINEAR REGRESSION ══════════ -->
+<div class="chapter" id="ch-ch5">
+  <div class="chapter-eyebrow">Chapter 5</div>
+  <div class="chapter-title">Linear Regression</div>
+  <div class="chapter-sub">The simplest predictive model — and the template for understanding everything else.</div>
+  <div class="chapter-divider"></div>
+  <div class="progress-bar"><div class="progress-fill" style="width:62%"></div></div>
+
+  <h2 class="sec">5.1 The Model</h2>
+  <div class="fbox"><span class="hi">Simple linear regression:</span>
+ŷ = w₀ + w₁x₁ + w₂x₂ + … + wₙxₙ = <strong>w</strong>ᵀ<strong>x</strong> + b
+
+<span class="hi">Loss function — Mean Squared Error:</span>
+MSE = (1/m) Σᵢ (yᵢ − ŷᵢ)²
+
+<span class="hi">Closed-form solution (Normal Equations):</span>
+<strong>w</strong>* = (XᵀX)⁻¹ Xᵀ<strong>y</strong>
+
+<span class="cm">// Only practical for small n; use gradient descent for large datasets</span></div>
+
+  <h2 class="sec">5.2 Regularisation</h2>
+  <div class="fbox"><span class="hi">Ridge (L2):</span>  L = MSE + λ‖<strong>w</strong>‖₂²
+<span class="hi">Lasso (L1):</span>  L = MSE + λ‖<strong>w</strong>‖₁
+<span class="hi">Elastic Net:</span>  L = MSE + λ₁‖<strong>w</strong>‖₁ + λ₂‖<strong>w</strong>‖₂²
+
+<span class="cm">// λ controls the regularisation strength (hyperparameter)
+// Ridge → shrinks all weights smoothly; never exactly 0
+// Lasso → drives some weights to exactly 0 (feature selection)
+// Elastic Net → best of both for correlated features</span></div>
+
+  <h2 class="sec">5.3 Bias-Variance Tradeoff</h2>
+  <div class="insight">
+    <div class="insight-label">Key Insight</div>
+    Expected test error = Bias² + Variance + Irreducible noise<br><br>
+    <strong>High bias</strong> (underfitting): model is too simple, misses the pattern<br>
+    <strong>High variance</strong> (overfitting): model memorises training data, fails on new data<br><br>
+    Regularisation reduces variance at the cost of a small increase in bias. The goal is to find the sweet spot.
+  </div>
+
+  <h2 class="sec">5.4 Evaluation Metrics</h2>
+  <div class="fbox">MAE  = (1/m) Σ |yᵢ − ŷᵢ|             <span class="cm">// robust to outliers</span>
+MSE  = (1/m) Σ (yᵢ − ŷᵢ)²           <span class="cm">// penalises large errors more</span>
+RMSE = √MSE                           <span class="cm">// same units as target</span>
+R²   = 1 − SSres/SStot               <span class="cm">// fraction of variance explained; 1 = perfect</span></div>
+
+  <h2 class="sec">5.5 Interactive: Linear Regression Fitter</h2>
+  <div class="widget">
+    <div class="widget-title">OLS Linear Regression — click canvas to add points, then fit</div>
+    <canvas class="wc" id="lr-canvas" width="700" height="280" style="cursor:crosshair;"></canvas>
+    <div class="ctrl-row" style="margin-top:10px;">
+      <button class="go-btn" onclick="fitLR()">Fit Line</button>
+      <button class="go-btn" onclick="clearLR()" style="background:#6b7280;">Clear</button>
+    </div>
+    <div class="widget-out" id="lr-out">Click on the canvas above to add data points, then click Fit Line.</div>
+  </div>
+</div>
+
+<!-- ══════════ CH 6: CLASSIFICATION ══════════ -->
+<div class="chapter" id="ch-ch6">
+  <div class="chapter-eyebrow">Chapter 6</div>
+  <div class="chapter-title">Classification Foundations</div>
+  <div class="chapter-sub">From decision boundaries to logistic regression and evaluation metrics.</div>
+  <div class="chapter-divider"></div>
+  <div class="progress-bar"><div class="progress-fill" style="width:75%"></div></div>
+
+  <h2 class="sec">6.1 Logistic Regression</h2>
+  <p class="body">Logistic regression models the probability that an input belongs to class 1. The sigmoid function squashes any real number into (0, 1).</p>
+  <div class="fbox"><span class="hi">Sigmoid (logistic function):</span>
+σ(z) = 1 / (1 + e⁻ᶻ)
+
+σ(0) = 0.5,  σ(+∞) → 1,  σ(−∞) → 0
+σ′(z) = σ(z)(1 − σ(z))    <span class="cm">// elegant self-referential derivative</span>
+
+<span class="hi">Model:</span>
+z   = <strong>w</strong>ᵀ<strong>x</strong> + b     <span class="cm">// linear combination</span>
+ŷ   = σ(z)          <span class="cm">// predicted probability of class 1</span>
+ŷ ≥ 0.5 → predict class 1</div>
+
+  <h2 class="sec">6.2 Softmax for Multiclass</h2>
+  <div class="fbox"><span class="hi">Softmax:</span>
+softmax(z)ₖ = exp(zₖ) / Σⱼ exp(zⱼ)
+
+<span class="cm">// Converts K raw scores (logits) → K probabilities summing to 1
+// Used in the output layer of multiclass neural networks
+// Paired with categorical cross-entropy loss</span>
+
+Example: z = [2.0, 1.0, 0.1]
+softmax → [0.659, 0.242, 0.099]</div>
+
+  <h2 class="sec">6.3 Evaluation Metrics</h2>
+  <div class="fbox"><span class="hi">Confusion matrix:</span>
+               Predicted +    Predicted −
+Actual +    [ TP              FN ]
+Actual −    [ FP              TN ]
+
+<span class="hi">Metrics:</span>
+Accuracy  = (TP+TN)/(TP+TN+FP+FN)
+Precision = TP/(TP+FP)      <span class="cm">// of predicted positives, how many are right?</span>
+Recall    = TP/(TP+FN)      <span class="cm">// of actual positives, how many did we catch?</span>
+F1 score  = 2·Precision·Recall/(Precision+Recall)
+
+<span class="cm">// Use F1 when class imbalance exists
+// AUC-ROC measures performance across all thresholds</span></div>
+
+  <div class="mlbox">
+    <div class="mlbox-label">ML Connection — Precision vs Recall Tradeoff</div>
+    <p>Lowering the classification threshold (from 0.5 toward 0) increases recall but decreases precision — we catch more positives but also flag more false positives. The right tradeoff depends on the cost of each error type: in medical diagnosis, high recall matters (don't miss disease); in spam filtering, high precision matters (don't block real email).</p>
+  </div>
+
+  <h2 class="sec">6.4 Interactive: Sigmoid & Softmax</h2>
+  <div class="widget">
+    <div class="widget-title">Sigmoid and Softmax Calculator</div>
+    <div class="ctrl-row">
+      <div class="ctrl"><label>z (for sigmoid)</label><input type="number" id="sig-z" value="2" step="0.1" style="width:90px;"></div>
+      <div class="ctrl"><label>Logits (comma-sep, for softmax)</label><input type="text" id="sm-z" value="2.0,1.0,0.1" style="width:200px;"></div>
+      <button class="go-btn" onclick="calcSigSoft()">Calculate</button>
+    </div>
+    <div class="widget-out" id="sigsm-out">—</div>
+  </div>
+
+  <h2 class="sec">6.5 Interactive: Confusion Matrix Calculator</h2>
+  <div class="widget">
+    <div class="widget-title">Confusion Matrix &amp; Metrics</div>
+    <div class="ctrl-row">
+      <div class="ctrl"><label>TP</label><input type="number" id="cm-tp" value="50" min="0" style="width:80px;"></div>
+      <div class="ctrl"><label>FP</label><input type="number" id="cm-fp" value="10" min="0" style="width:80px;"></div>
+      <div class="ctrl"><label>FN</label><input type="number" id="cm-fn" value="8" min="0" style="width:80px;"></div>
+      <div class="ctrl"><label>TN</label><input type="number" id="cm-tn" value="132" min="0" style="width:80px;"></div>
+      <button class="go-btn" onclick="calcCM()">Compute</button>
+    </div>
+    <div class="widget-out" id="cm-out">—</div>
+  </div>
+</div>
+
+<!-- ══════════ CH 7: MODEL VALIDATION ══════════ -->
+<div class="chapter" id="ch-ch7">
+  <div class="chapter-eyebrow">Chapter 7</div>
+  <div class="chapter-title">Model Selection &amp; Validation</div>
+  <div class="chapter-sub">How to know if your model actually works — on data it has never seen.</div>
+  <div class="chapter-divider"></div>
+  <div class="progress-bar"><div class="progress-fill" style="width:87%"></div></div>
+
+  <h2 class="sec">7.1 The Three-Set Split</h2>
+  <div class="def">
+    <div class="def-label">Training / Validation / Test</div>
+    <p><strong>Training set</strong> (~60–70%): used to fit model parameters.<br>
+    <strong>Validation set</strong> (~15–20%): used to tune hyperparameters and select models. <em>Never</em> used to fit weights directly.<br>
+    <strong>Test set</strong> (~15–20%): used <em>once</em>, at the very end, to report final performance. Peeking at it during development inflates reported accuracy.</p>
+  </div>
+
+  <h2 class="sec">7.2 k-Fold Cross-Validation</h2>
+  <div class="fbox">Algorithm:
+1. Shuffle data, divide into k equal folds
+2. For i = 1 to k:
+     Train on all folds except fold i
+     Evaluate on fold i
+3. CV score = mean of k evaluation scores
+
+<span class="cm">// Typical k = 5 or 10
+// Uses data more efficiently than a single train/val split
+// Stratified k-fold preserves class proportions in each fold</span></div>
+
+  <h2 class="sec">7.3 Overfitting and Underfitting</h2>
+  <div class="fbox"><span class="hi">Signs of overfitting:</span>
+  Train loss ≪ Validation loss
+  Model performs near-perfectly on training data
+  Validation loss increases while train loss decreases
+
+<span class="hi">Remedies:</span>
+  More training data        (most effective)
+  Regularisation (L1/L2)
+  Dropout (for neural nets)
+  Early stopping
+  Simpler model (reduce capacity)
+
+<span class="hi">Signs of underfitting:</span>
+  Both train and validation loss are high
+  Model is too simple for the pattern
+
+<span class="hi">Remedy:</span>  More complex model, more features, train longer</div>
+
+  <h2 class="sec">7.4 Interactive: Cross-Validation Simulator</h2>
+  <div class="widget">
+    <div class="widget-title">k-Fold Cross-Validation — Fold Assignment Visualiser</div>
+    <div class="ctrl-row">
+      <div class="ctrl"><label>n samples</label><input type="number" id="cv-n" value="20" min="5" max="50" style="width:80px;"></div>
+      <div class="ctrl"><label>k folds</label><input type="number" id="cv-k" value="5" min="2" max="10" style="width:80px;"></div>
+      <button class="go-btn" onclick="drawCV()">Visualise</button>
+    </div>
+    <canvas class="wc" id="cv-canvas" width="700" height="180"></canvas>
+    <div class="widget-out" id="cv-out">—</div>
+  </div>
+</div>
+
+<!-- ══════════ CH 8: NEURAL NETWORKS ══════════ -->
+<div class="chapter" id="ch-ch8">
+  <div class="chapter-eyebrow">Chapter 8</div>
+  <div class="chapter-title">Neural Networks — The Math Inside</div>
+  <div class="chapter-sub">Forward pass, activation functions, backpropagation, and gradient descent — unified.</div>
+  <div class="chapter-divider"></div>
+  <div class="progress-bar"><div class="progress-fill" style="width:100%"></div></div>
+
+  <h2 class="sec">8.1 Architecture</h2>
+  <div class="def">
+    <div class="def-label">Feedforward Network</div>
+    <p>A network with L layers. Layer l has weight matrix <strong>W</strong><sup>[l]</sup> ∈ ℝ<sup>nₗ×nₗ₋₁</sup> and bias <strong>b</strong><sup>[l]</sup> ∈ ℝ<sup>nₗ</sup>.</p>
+  </div>
+  <div class="fbox"><span class="hi">Forward pass — layer l:</span>
+<strong>z</strong><sup>[l]</sup> = <strong>W</strong><sup>[l]</sup> <strong>a</strong><sup>[l−1]</sup> + <strong>b</strong><sup>[l]</sup>   <span class="cm">// linear step</span>
+<strong>a</strong><sup>[l]</sup> = g(<strong>z</strong><sup>[l]</sup>)              <span class="cm">// activation step, g applied element-wise</span>
+
+<span class="hi">Activation functions:</span>
+Sigmoid:  σ(z) = 1/(1+e⁻ᶻ)          range (0,1)
+Tanh:     tanh(z) = (eᶻ−e⁻ᶻ)/(eᶻ+e⁻ᶻ)  range (−1,1)
+ReLU:     max(0,z)                    range [0,∞)  <span class="cm">← default hidden layer</span>
+Softmax:  exp(zₖ)/Σexp(zⱼ)           multiclass output</div>
+
+  <h2 class="sec">8.2 Backpropagation</h2>
+  <p class="body">Backpropagation efficiently computes ∂L/∂W for every layer by applying the chain rule backwards from the loss to the input.</p>
+  <div class="fbox"><span class="hi">Output layer error:</span>
+δ<sup>[L]</sup> = ∂L/∂<strong>z</strong><sup>[L]</sup>  <span class="cm">// depends on loss + output activation</span>
+
+<span class="hi">Hidden layer error (propagating backwards):</span>
+δ<sup>[l]</sup> = (<strong>W</strong><sup>[l+1]</sup>)ᵀ δ<sup>[l+1]</sup> ⊙ g′(<strong>z</strong><sup>[l]</sup>)
+
+<span class="hi">Gradients:</span>
+∂L/∂<strong>W</strong><sup>[l]</sup> = δ<sup>[l]</sup> (<strong>a</strong><sup>[l−1]</sup>)ᵀ
+∂L/∂<strong>b</strong><sup>[l]</sup> = δ<sup>[l]</sup>
+
+<span class="cm">// ⊙ = element-wise (Hadamard) product
+// One forward + one backward pass computes ALL gradients</span></div>
+
+  <h2 class="sec">8.3 Optimisers</h2>
+  <div class="fbox"><span class="hi">SGD:</span>
+θ ← θ − η ∇L(θ)
+
+<span class="hi">SGD with Momentum:</span>
+v ← βv − η ∇L(θ)
+θ ← θ + v
+
+<span class="hi">Adam (Adaptive Moment Estimation):</span>
+m ← β₁m + (1−β₁)∇L          <span class="cm">// 1st moment (mean)</span>
+v ← β₂v + (1−β₂)(∇L)²       <span class="cm">// 2nd moment (uncentred variance)</span>
+m̂ = m/(1−β₁ᵗ)               <span class="cm">// bias-corrected</span>
+v̂ = v/(1−β₂ᵗ)
+θ ← θ − η · m̂/(√v̂ + ε)
+
+<span class="cm">// Typical: β₁=0.9, β₂=0.999, ε=10⁻⁸
+// Adam adapts the learning rate per parameter — usually best default</span></div>
+
+  <h2 class="sec">8.4 Interactive: Activation Functions</h2>
+  <div class="widget">
+    <div class="widget-title">Activation Function Explorer</div>
+    <div class="ctrl-row">
+      <div class="ctrl"><label>Function</label>
+        <select id="act-fn" style="width:130px;" onchange="drawActivation()">
+          <option value="sigmoid">Sigmoid</option>
+          <option value="tanh">Tanh</option>
+          <option value="relu" selected>ReLU</option>
+          <option value="leaky">Leaky ReLU</option>
+          <option value="softplus">Softplus</option>
+        </select>
+      </div>
+      <div class="ctrl"><label>Show derivative</label>
+        <select id="act-deriv" style="width:100px;" onchange="drawActivation()">
+          <option value="yes">Yes</option>
+          <option value="no">No</option>
+        </select>
+      </div>
+    </div>
+    <canvas class="wc" id="act-canvas" width="700" height="240"></canvas>
+    <div class="widget-out" id="act-out">—</div>
+  </div>
+
+  <h2 class="sec">8.5 Putting It All Together</h2>
+  <div class="insight">
+    <div class="insight-label">The Full Training Loop</div>
+    1. <strong>Initialise</strong> weights W, b (e.g. Xavier / He initialisation)<br>
+    2. For each mini-batch:<br>
+    &nbsp;&nbsp;&nbsp;a. <strong>Forward pass</strong>: compute ŷ = f(X; W, b) via matrix multiplications and activations<br>
+    &nbsp;&nbsp;&nbsp;b. <strong>Compute loss</strong>: L = cross-entropy(y, ŷ) or MSE(y, ŷ)<br>
+    &nbsp;&nbsp;&nbsp;c. <strong>Backward pass</strong>: compute ∂L/∂W and ∂L/∂b via backpropagation<br>
+    &nbsp;&nbsp;&nbsp;d. <strong>Update</strong>: W ← W − η · ∂L/∂W via Adam or SGD<br>
+    3. Repeat until convergence (monitored on validation set)
+  </div>
+
+  <h2 class="sec">8.6 Key Terms</h2>
+  <table class="terms">
+    <tr><th>Term</th><th>Meaning</th><th>Note</th></tr>
+    <tr><td>forward pass</td><td>Input → prediction through layers</td><td>Matrix multiplies + activations</td></tr>
+    <tr><td>backprop</td><td>Gradient computation via chain rule</td><td>Flows backward from loss</td></tr>
+    <tr><td>ReLU</td><td>max(0,z) activation</td><td>Avoids vanishing gradient</td></tr>
+    <tr><td>vanishing gradient</td><td>Gradients → 0 in deep networks</td><td>Sigmoid/Tanh in deep nets</td></tr>
+    <tr><td>Adam</td><td>Adaptive per-parameter learning rate</td><td>Default optimiser for deep learning</td></tr>
+    <tr><td>batch norm</td><td>Normalise layer inputs</td><td>Stabilises and speeds training</td></tr>
+  </table>
+</div>
+
+<!-- ══════════ CH 9: STATISTICAL FOUNDATIONS ══════════ -->
+<div class="chapter" id="ch-ch9">
+  <div class="chapter-eyebrow">Chapter 9</div>
+  <div class="chapter-title">Statistical Foundations</div>
+  <div class="chapter-sub">Total variation, the p-value paradox, distances for k-NN, and the magical constant 0.632.</div>
+  <div class="chapter-divider"></div>
+  <div class="progress-bar"><div class="progress-fill" style="width:100%"></div></div>
+
+  <h2 class="sec">9.1 Total Variation — SST as a Universal Measure of Diversity</h2>
+  <p class="body">One of the most powerful ideas in statistics is that a single formula — the <strong>sum of squared deviations from the mean</strong> — measures the diversity or spread of any dataset. This quantity appears under different names in different contexts but is always the same object.</p>
+
+  <div class="def">
+    <div class="def-label">Sum of Squares Total (SST)</div>
+    <p>Given n observations y₁, y₂, …, yₙ with mean ȳ:</p>
+    <p class="fm">SST = Σᵢ (yᵢ − ȳ)²</p>
+    <p style="margin-top:8px;">SST = 0 means all values are identical (zero diversity). Large SST means high spread. It is the numerator of the variance: Var = SST / (n−1).</p>
+  </div>
+
+  <div class="insight">
+    <div class="insight-label">SST Appears Everywhere in ML</div>
+    <strong>Linear Regression:</strong> R² = 1 − SSresiduals/SST. SST is the baseline; R² tells you what fraction of SST your model explains.<br><br>
+    <strong>ANOVA:</strong> SST is split into SSB (explained by group membership) and SSW (unexplained, within groups).<br><br>
+    <strong>CART Decision Trees:</strong> At each node, the algorithm finds the split that reduces SST the most (for regression trees) or Gini/entropy (for classification — both are diversity measures in disguise).<br><br>
+    <strong>k-Means Clustering:</strong> The objective function is exactly SSW — minimise total within-cluster variation.
+  </div>
+
+  <h2 class="sec">9.2 Decomposition: SST = SSB + SSW</h2>
+  <p class="body">When data is divided into k groups, SST splits <em>exactly</em> — no approximation — into two parts. The conceptual key is understanding <em>what dataset</em> each part is computed on.</p>
+
+  <div class="def">
+    <div class="def-label">SSB and SSW are both SST — on different datasets</div>
+    <p><strong>SSW</strong> — replace nothing. For each group, compute SST using the <em>group mean</em> as the reference instead of the grand mean. Sum across groups:<br>
+    <span style="font-family:var(--mono);background:#dde8ff;padding:2px 8px;border-radius:3px;display:inline-block;margin:4px 0;">SSW = Σⱼ Σᵢ∈j (yᵢ − ȳⱼ)² &nbsp;=&nbsp; SST computed inside each group</span></p>
+    <p style="margin-top:10px;"><strong>SSB</strong> — replace every original data point with its group mean ȳⱼ, producing a new dataset where all members of group j have the value ȳⱼ. Then apply the SST formula to this substituted dataset:<br>
+    <span style="font-family:var(--mono);background:#dde8ff;padding:2px 8px;border-radius:3px;display:inline-block;margin:4px 0;">SSB = SST({ȳⱼ repeated nⱼ times}) = Σⱼ nⱼ(ȳⱼ − ȳ)²</span></p>
+    <p style="margin-top:10px;">In the substituted dataset, every point in group j takes the value ȳⱼ, so Σᵢ∈j(ȳⱼ−ȳ)² = nⱼ(ȳⱼ−ȳ)², and summing over groups gives SSB. The SST formula has not changed — only the input data has.</p>
+  </div>
+
+  <div class="fbox"><span class="hi">The three quantities:</span>
+
+Original data:    y₁, y₂, …, yₙ   (grand mean ȳ)
+
+SST = Σᵢ (yᵢ − ȳ)²            <span class="cm">// SST on the original data</span>
+
+Substituted data: replace each yᵢ ∈ group j  →  ȳⱼ
+SSB = Σᵢ (ȳⱼ(ᵢ) − ȳ)²
+    = Σⱼ nⱼ(ȳⱼ − ȳ)²          <span class="cm">// SST on the substituted data
+                                //   (ȳⱼ(ᵢ) = group mean of the group that contains yᵢ)</span>
+
+SSW = SST − SSB                 <span class="cm">// residual variation — what substitution didn't capture</span>
+    = Σⱼ Σᵢ∈j (yᵢ − ȳⱼ)²      <span class="cm">// SST computed within each group separately</span>
+
+<span class="hi">The identity (always exact):</span>
+SST = SSB + SSW</div>
+
+  <div class="ex">
+    <div class="ex-label">Worked Example — ANOVA on 3 Machine Groups</div>
+    <p>Three machines produce bolts. Diameters (mm):<br>
+    Group 1: [4, 5, 6, 5] &nbsp; ȳ₁ = 5.0<br>
+    Group 2: [7, 9, 8, 10] &nbsp; ȳ₂ = 8.5<br>
+    Group 3: [2, 3, 2, 3] &nbsp; ȳ₃ = 2.5<br>
+    Grand mean ȳ = 5.333</p>
+    <p>SST = (4−5.33)² + (5−5.33)² + … = <strong>80.67</strong><br>
+    SSB = 4(5.0−5.33)² + 4(8.5−5.33)² + 4(2.5−5.33)² = <strong>72.67</strong><br>
+    SSW = [(4−5)²+(5−5)²+(6−5)²+(5−5)²] + [… ] + [… ] = <strong>8.00</strong><br>
+    Check: 72.67 + 8.00 = 80.67 ✓</p>
+    <p>F = (SSB/dfB) / (SSW/dfW) = (72.67/2) / (8.00/9) = 36.33 / 0.889 = <strong>40.88</strong> → very strong evidence of group differences.</p>
+  </div>
+
+  <div class="mlbox">
+    <div class="mlbox-label">ML Connection — k-Means and ANOVA share the same objective</div>
+    <p>k-Means clustering minimises SSW (total within-cluster variation). The ANOVA F-statistic maximises SSB/SSW. Both are doing the same thing: finding groups where members are close to each other (low SSW) and far from other groups (high SSB). The math is identical; only the goal differs — ANOVA tests whether pre-defined groups differ, k-Means discovers groups from scratch.</p>
+  </div>
+
+  <h2 class="sec">9.3 Interactive: SST Decomposition</h2>
+  <div class="widget">
+    <div class="widget-title">ANOVA: SST = SSB + SSW Calculator</div>
+    <div class="ctrl-row">
+      <div class="ctrl"><label>Group 1 (comma-sep)</label><input type="text" id="ss-g1" value="4,5,6,5" style="width:150px;"></div>
+      <div class="ctrl"><label>Group 2</label><input type="text" id="ss-g2" value="7,9,8,10" style="width:150px;"></div>
+      <div class="ctrl"><label>Group 3</label><input type="text" id="ss-g3" value="2,3,2,3" style="width:150px;"></div>
+      <button class="go-btn" onclick="calcSST()">Decompose</button>
+    </div>
+    <canvas class="wc" id="ss-canvas" width="700" height="200"></canvas>
+    <div class="widget-out" id="ss-out">—</div>
+  </div>
+
+  <h2 class="sec">9.4 The p-Value: Proof by Contradiction</h2>
+  <p class="body">The p-value is one of the most misunderstood concepts in statistics. Its logic is a direct statistical analogue of <strong>proof by contradiction</strong> (reductio ad absurdum) in mathematics.</p>
+
+  <div class="def">
+    <div class="def-label">Proof by Contradiction — Mathematical Logic</div>
+    <p>To prove statement P is false:<br>
+    1. <strong>Assume</strong> P is true.<br>
+    2. <strong>Derive</strong> a logical consequence that is clearly impossible or absurd.<br>
+    3. <strong>Conclude</strong> P must be false — because its truth leads to a contradiction.</p>
+  </div>
+
+  <div class="def">
+    <div class="def-label">p-Value — Statistical Logic</div>
+    <p>To test whether an observed effect is real:<br>
+    1. <strong>Assume H₀ is true</strong> (null hypothesis: no effect, no difference).<br>
+    2. <strong>Compute</strong> how probable the observed data (or more extreme) would be <em>if H₀ were true</em>. This probability is the <strong>p-value</strong>.<br>
+    3. If p is very small: "if H₀ were true, this data would be nearly impossible." That is a <strong>statistical contradiction</strong> → reject H₀.</p>
+    <p class="fm">p-value = P(statistic ≥ observed | H₀ true)</p>
+  </div>
+
+  <div class="insight">
+    <div class="insight-label">Key Insight — What p-value is NOT</div>
+    p-value is <strong>NOT</strong> P(H₀ is true). It is P(data | H₀).<br>
+    This is the same distinction as Bayes' rule: P(H|data) ≠ P(data|H).<br><br>
+    A p-value of 0.03 means: <em>"If the null were true, we would see data this extreme only 3% of the time."</em><br>
+    It does <strong>not</strong> mean: <em>"There is a 3% chance the null is true."</em><br><br>
+    The significance level α = 0.05 is our <em>tolerance for contradiction</em>: we accept a 5% chance of rejecting a true H₀ (Type I error).
+  </div>
+
+  <div class="fbox"><span class="hi">p-Value Calculation Pipeline:</span>
+
+1. State H₀ (assume true)              <span class="cm">// e.g. μ₁ = μ₂</span>
+2. Choose test statistic T              <span class="cm">// t-stat, F-stat, χ², z-stat</span>
+3. Derive null distribution of T       <span class="cm">// t(df), F(df₁,df₂), χ²(df), N(0,1)</span>
+4. Compute observed T from data
+5. p = P(T ≥ t_obs | H₀)              <span class="cm">// area under null distribution curve</span>
+6. If p &lt; α → reject H₀             <span class="cm">// statistical contradiction</span>
+   If p ≥ α → fail to reject H₀       <span class="cm">// not enough evidence (not proof of H₀)</span></div>
+
+  <div class="mlbox">
+    <div class="mlbox-label">ML Connection — Feature Selection</div>
+    <p>Before training, a t-test or ANOVA F-test is used to check whether each feature has a statistically significant relationship with the target. Features with p &gt; 0.05 are candidates for removal — reducing dimensionality and overfitting. The same logic applies in random forest feature importance and LASSO which implicitly performs variable selection.</p>
+  </div>
+
+  <h2 class="sec">9.5 Distances for k-NN</h2>
+  <p class="body">k-Nearest Neighbours (k-NN) classifies a new point by the majority label among its k closest training points. "Closest" requires a <strong>distance function</strong>. The choice of distance profoundly affects which points are considered neighbours.</p>
+
+  <div class="fbox"><span class="hi">Minkowski family (p controls the shape):</span>
+dₚ(<strong>a</strong>,<strong>b</strong>) = (Σᵢ |aᵢ−bᵢ|ᵖ)^(1/p)
+
+p=1 → Manhattan (L1):  d = Σᵢ |aᵢ−bᵢ|           <span class="cm">// city-block, robust to outliers</span>
+p=2 → Euclidean (L2):  d = √Σᵢ (aᵢ−bᵢ)²         <span class="cm">// straight-line, most common</span>
+p→∞ → Chebyshev (L∞): d = maxᵢ |aᵢ−bᵢ|          <span class="cm">// largest single-axis difference</span>
+
+<span class="hi">Cosine distance (direction, not magnitude):</span>
+d_cos = 1 − (<strong>a</strong>·<strong>b</strong>)/(‖<strong>a</strong>‖‖<strong>b</strong>‖)      <span class="cm">// used in text/NLP: length-invariant</span>
+
+<span class="hi">Hamming distance (categorical features):</span>
+d_H = (number of positions where aᵢ ≠ bᵢ) / n   <span class="cm">// for binary or categorical vectors</span></div>
+
+  <div class="ex">
+    <div class="ex-label">When to Use Which Distance</div>
+    <p><strong>Euclidean</strong>: default for continuous numeric features of similar scale (always normalise first!).</p>
+    <p><strong>Manhattan</strong>: high-dimensional data where outliers in individual dimensions should not dominate; also when features represent counts.</p>
+    <p><strong>Cosine</strong>: text data (TF-IDF vectors), document similarity — the length of the document should not affect distance, only the angle (topic profile).</p>
+    <p><strong>Hamming</strong>: binary features, DNA sequences, categorical one-hot encodings.</p>
+    <p><strong>Chebyshev</strong>: board games (king moves), warehouse robotics — cost is determined by the worst single-axis move.</p>
+  </div>
+
+  <h2 class="sec">9.6 Interactive: Distance Calculator</h2>
+  <div class="widget">
+    <div class="widget-title">k-NN Distance Explorer</div>
+    <div class="ctrl-row">
+      <div class="ctrl"><label>Point a (comma-sep)</label><input type="text" id="knn-a" value="1,2,3" style="width:140px;"></div>
+      <div class="ctrl"><label>Point b (comma-sep)</label><input type="text" id="knn-b" value="4,6,3" style="width:140px;"></div>
+      <div class="ctrl"><label>Minkowski p</label><input type="number" id="knn-p" value="2" min="1" max="10" step="0.5" style="width:80px;"></div>
+      <button class="go-btn" onclick="calcDistances()">Compute All</button>
+    </div>
+    <canvas class="wc" id="knn-canvas" width="700" height="180"></canvas>
+    <div class="widget-out" id="knn-out">—</div>
+  </div>
+
+  <h2 class="sec">9.7 Bootstrap and the 0.632 Constant</h2>
+  <p class="body">The bootstrap creates artificial datasets by sampling <em>with replacement</em> from the original n observations. It is used to estimate uncertainty (standard errors, confidence intervals) without any distributional assumptions — and to evaluate model accuracy via out-of-bag (OOB) samples.</p>
+
+  <div class="def">
+    <div class="def-label">The 0.632 Constant — Where It Comes From</div>
+    <p>When drawing a bootstrap sample of size n from n observations (with replacement), each individual observation has probability 1/n of being selected on any one draw. The probability it is <em>not</em> selected on any of the n draws is:</p>
+    <p class="fm">P(not selected) = (1 − 1/n)ⁿ  →  1/e ≈ 0.368 &nbsp; as n → ∞</p>
+    <p style="margin-top:8px;">So each observation appears in the bootstrap sample with probability <strong>1 − 1/e ≈ 0.632</strong>. About 63.2% of the original data appears in any single bootstrap sample; the remaining <strong>36.8% are Out-of-Bag (OOB)</strong> and can be used as a natural validation set — for free, without any explicit train/test split.</p>
+  </div>
+
+  <div class="fbox"><span class="hi">The .632 Error Estimator:</span>
+
+err_.632 = 0.368 × err_train + 0.632 × err_OOB
+
+<span class="cm">// err_train = resubstitution error (optimistic — model saw this data)
+// err_OOB   = out-of-bag error (unbiased — model never saw OOB samples)
+// 0.368 and 0.632 weight by fraction of obs that ARE/ARE-NOT in bootstrap sample</span>
+
+<span class="hi">Why not just use err_OOB alone?</span>
+<span class="cm">// OOB estimator is nearly unbiased but can be pessimistic for small n.
+// The .632 blend reduces that pessimism by mixing in the training error.
+// Random Forests use OOB error directly as their built-in validation.</span>
+
+<span class="hi">Standard error via bootstrap:</span>
+1. Draw B bootstrap samples (e.g. B=1000)
+2. Compute statistic θ̂* on each
+3. SE(θ̂) ≈ std({θ̂*₁,...,θ̂*ᴮ})</div>
+
+  <div class="insight">
+    <div class="insight-label">Key Insight — 1/e is Everywhere</div>
+    The constant 1/e ≈ 0.368 appears here because (1−1/n)ⁿ is the discrete approximation to e⁻¹. The same limit governs: the fraction of OOB observations in bootstrap, the probability of no Poisson events when λ=1, and the fraction of a radioactive sample remaining after one half-life on a log scale. It is one of the most universal constants in applied mathematics.
+  </div>
+
+  <h2 class="sec">9.8 Interactive: Bootstrap Simulator</h2>
+  <div class="widget">
+    <div class="widget-title">Bootstrap 0.632 — Simulate Bootstrap Samples</div>
+    <div class="ctrl-row">
+      <div class="ctrl"><label>n (dataset size)</label><input type="number" id="bs-n" value="20" min="5" max="200" style="width:80px;"></div>
+      <div class="ctrl"><label>B (bootstrap samples)</label><input type="number" id="bs-b" value="500" min="50" max="2000" style="width:90px;"></div>
+      <button class="go-btn" onclick="runBootstrap()">Simulate</button>
+    </div>
+    <canvas class="wc" id="bs-canvas" width="700" height="200"></canvas>
+    <div class="widget-out" id="bs-out">—</div>
+  </div>
+
+  <h2 class="sec">9.9 Key Terms</h2>
+  <table class="terms">
+    <tr><th>Term</th><th>Meaning</th><th>Where in ML</th></tr>
+    <tr><td>SST</td><td>Σ(yᵢ−ȳ)² — total diversity</td><td>R², ANOVA, CART splits, k-Means</td></tr>
+    <tr><td>SSB</td><td>Between-group SS — SST on group means</td><td>ANOVA F-test numerator</td></tr>
+    <tr><td>SSW</td><td>Within-group SS — SST inside groups</td><td>k-Means objective, ANOVA denominator</td></tr>
+    <tr><td>p-value</td><td>P(data | H₀) — not P(H₀ | data)</td><td>Feature selection, hypothesis tests</td></tr>
+    <tr><td>Type I error</td><td>Reject true H₀ (false positive)</td><td>α = significance level</td></tr>
+    <tr><td>Euclidean</td><td>L2 distance — straight line</td><td>k-NN default, k-Means</td></tr>
+    <tr><td>Cosine distance</td><td>1 − cos(angle) between vectors</td><td>NLP, document similarity</td></tr>
+    <tr><td>OOB error</td><td>Error on out-of-bag samples</td><td>Random Forest built-in validation</td></tr>
+    <tr><td>0.632</td><td>1 − 1/e — fraction in bootstrap sample</td><td>.632 estimator, Random Forest OOB</td></tr>
+  </table>
+</div>
+
+</div><!-- /main -->
+
+<script>
+/* ── CHAPTER DATA ──────────────────────────────── */
+const CHAPTERS = [
+  {id:'ch1', n:'01', title:'Linear Algebra',
+   desc:'Vectors, matrices, and the language of high-dimensional data — the notation every ML algorithm is written in.',
+   topics:['Scalars, vectors, matrices','Dot product & norms','Matrix multiplication','High-dimensional geometry','Eigenvalues & PCA']},
+  {id:'ch2', n:'02', title:'Calculus & Optimisation',
+   desc:'Derivatives, gradients, KKT conditions, and the SVM — how ML finds optimal solutions.',
+   topics:['Derivatives & chain rule','Gradient descent','KKT conditions','Support Vector Machine (SVM)','Kernel trick']},
+  {id:'ch3', n:'03', title:'Probability & Statistics',
+   desc:'Uncertainty, distributions, MLE — the probabilistic view of ML.',
+   topics:['Probability rules','Key distributions','MLE','Bayes rule','Expectation & variance']},
+  {id:'ch4', n:'04', title:'Information Theory',
+   desc:'Entropy, cross-entropy, KL divergence — the foundation of loss functions.',
+   topics:['Entropy','Cross-entropy loss','KL divergence','Mutual information']},
+  {id:'ch5', n:'05', title:'Linear Regression',
+   desc:'The simplest model: OLS, gradient descent, regularisation.',
+   topics:['OLS & normal equations','MSE, MAE, R²','Ridge & Lasso','Bias-variance tradeoff']},
+  {id:'ch6', n:'06', title:'Classification Foundations',
+   desc:'Logistic regression, softmax, and evaluation metrics.',
+   topics:['Sigmoid & logistic regression','Log-loss','Softmax','Precision, recall, F1, AUC']},
+  {id:'ch7', n:'07', title:'Model Selection & Validation',
+   desc:'Cross-validation, overfitting, and reliable evaluation.',
+   topics:['Train/val/test split','k-fold CV','Overfitting & underfitting','Learning curves']},
+  {id:'ch8', n:'08', title:'Neural Networks',
+   desc:'Forward pass, backpropagation, activations, and Adam.',
+   topics:['Architecture & forward pass','Activation functions','Backpropagation','Adam optimiser']},
+  {id:'ch9', n:'09', title:'Statistical Foundations',
+   desc:'SST as diversity, SSB via data substitution, p-value as contradiction, distances, and bootstrap 0.632.',
+   topics:['SST: universal diversity measure','SSB = SST on substituted data','p-value: proof by contradiction','Distances for k-NN','Bootstrap & 0.632 constant']},
+];
+
+/* ── TOC GRID ──────────────────────────────────── */
+function buildTOC() {
+  const g = document.getElementById('toc-grid');
+  g.innerHTML = CHAPTERS.map(c=>`
+    <div class="toc-card" onclick="goTo('${c.id}')">
+      <div class="toc-card-num">Chapter ${c.n}</div>
+      <div class="toc-card-title">${c.title}</div>
+      <div class="toc-card-desc">${c.desc}</div>
+      <div class="toc-card-topics">${c.topics.map(t=>`<span class="topic-pill">${t}</span>`).join('')}</div>
+    </div>`).join('');
+}
+
+/* ── SIDEBAR ───────────────────────────────────── */
+function buildSidebar() {
+  const sb = document.getElementById('sb-chapters');
+  sb.innerHTML = CHAPTERS.map(c=>`
+    <div class="sidebar-ch">
+      <button class="sidebar-ch-btn" id="sb-${c.id}" onclick="goTo('${c.id}')">
+        <span class="sidebar-ch-num">${c.n}</span>${c.title}
+      </button>
+      <div class="sidebar-topics" id="sbt-${c.id}">
+        ${c.topics.map(t=>`<div class="sidebar-topic">${t}</div>`).join('')}
+      </div>
+    </div>`).join('');
+}
+
+/* ── NAVIGATION ────────────────────────────────── */
+function goTo(id) {
+  // chapters
+  document.querySelectorAll('.chapter').forEach(c=>c.classList.remove('active'));
+  const target = id === 'toc' ? 'ch-toc' : `ch-${id}`;
+  document.getElementById(target)?.classList.add('active');
+
+  // topbar tabs
+  document.querySelectorAll('.ch-tab').forEach((t,i)=>{
+    const ids = ['toc','ch1','ch2','ch3','ch4','ch5','ch6','ch7','ch8','ch9'];
+    t.classList.toggle('active', ids[i]===id);
+  });
+
+  // sidebar buttons
+  document.querySelectorAll('.sidebar-ch-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.sidebar-topics').forEach(t=>t.classList.remove('open'));
+  if(id!=='toc'){
+    document.getElementById(`sb-${id}`)?.classList.add('active');
+    document.getElementById(`sbt-${id}`)?.classList.add('open');
+  }
+
+  window.scrollTo(0,0);
+
+  // trigger canvas draws for the active chapter
+  if(id==='ch2') setTimeout(()=>{runGD();calcSVM();},100);
+  if(id==='ch5') setTimeout(initLR,100);
+  if(id==='ch7') setTimeout(drawCV,100);
+  if(id==='ch8') setTimeout(drawActivation,100);
+  if(id==='ch9') setTimeout(()=>{calcSST();calcDistances();runBootstrap();},100);
+}
+
+/* ── MATH HELPERS ──────────────────────────────── */
+const sigmoid = z => 1/(1+Math.exp(-z));
+const relu = z => Math.max(0,z);
+const tanhF = z => Math.tanh(z);
+const leaky = z => z>=0?z:0.01*z;
+const softplus = z => Math.log(1+Math.exp(z));
+
+function softmax(arr){const e=arr.map(Math.exp),s=e.reduce((a,b)=>a+b,0);return e.map(v=>v/s);}
+
+/* ── CH1: VECTOR CALCULATOR ────────────────────── */
+function calcVec(){
+  const a=document.getElementById('la-a').value.split(',').map(Number);
+  const b=document.getElementById('la-b').value.split(',').map(Number);
+  const out=document.getElementById('la-out');
+  if(a.length!==b.length){out.textContent='Vectors must have the same length.';return;}
+  const dot=a.reduce((s,ai,i)=>s+ai*b[i],0);
+  const normA=Math.sqrt(a.reduce((s,ai)=>s+ai*ai,0));
+  const normB=Math.sqrt(b.reduce((s,bi)=>s+bi*bi,0));
+  const cosTheta=dot/(normA*normB);
+  const angle=(Math.acos(Math.max(-1,Math.min(1,cosTheta)))*180/Math.PI).toFixed(2);
+  out.textContent=
+    `a · b     = ${dot}\n`+
+    `‖a‖₂     = ${normA.toFixed(6)}\n`+
+    `‖b‖₂     = ${normB.toFixed(6)}\n`+
+    `cos θ     = ${cosTheta.toFixed(6)}\n`+
+    `angle θ   = ${angle}°\n`+
+    `‖a‖₁     = ${a.reduce((s,ai)=>s+Math.abs(ai),0)}\n`+
+    `a + b     = [${a.map((ai,i)=>ai+b[i]).join(', ')}]`;
+}
+
+/* ── CH2: GRADIENT DESCENT ─────────────────────── */
+function runGD(){
+  const x0=parseFloat(document.getElementById('gd-x0').value)||4;
+  const lr=parseFloat(document.getElementById('gd-lr').value)||0.3;
+  const steps=parseInt(document.getElementById('gd-steps').value)||15;
+  const f=x=>x*x+2*x+1, df=x=>2*x+2;
+  const xs=[x0], ys=[f(x0)];
+  let x=x0;
+  for(let i=0;i<steps;i++){x-=lr*df(x);xs.push(x);ys.push(f(x));}
+  const canvas=document.getElementById('gd-canvas');
+  const ctx=canvas.getContext('2d');
+  const W=canvas.width,H=canvas.height;
+  const pad={t:20,r:20,b:36,l:52};
+  const iW=W-pad.l-pad.r,iH=H-pad.t-pad.b;
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
+  const xMin=Math.min(...xs)-1, xMax=Math.max(...xs,1)+1;
+  const yMin=0, yMax=Math.max(...ys)*1.1||1;
+  const sx=v=>pad.l+(v-xMin)/(xMax-xMin)*iW;
+  const sy=v=>pad.t+iH-(v-yMin)/(yMax-yMin)*iH;
+  // curve
+  ctx.strokeStyle='#1a1a5e';ctx.lineWidth=2;
+  ctx.beginPath();
+  for(let i=0;i<=100;i++){const xv=xMin+i*(xMax-xMin)/100;const yv=f(xv);i===0?ctx.moveTo(sx(xv),sy(yv)):ctx.lineTo(sx(xv),sy(yv));}
+  ctx.stroke();
+  // path
+  ctx.strokeStyle='#d4a017';ctx.lineWidth=1.5;ctx.setLineDash([4,3]);
+  ctx.beginPath();xs.forEach((xv,i)=>i===0?ctx.moveTo(sx(xv),sy(ys[i])):ctx.lineTo(sx(xv),sy(ys[i])));ctx.stroke();
+  ctx.setLineDash([]);
+  // dots
+  xs.forEach((xv,i)=>{ctx.fillStyle=i===0?'#c0392b':i===xs.length-1?'#0d7377':'#374151';ctx.beginPath();ctx.arc(sx(xv),sy(ys[i]),i===0||i===xs.length-1?6:3.5,0,Math.PI*2);ctx.fill();});
+  // axes
+  ctx.strokeStyle='#1a1a2e';ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.moveTo(pad.l,pad.t);ctx.lineTo(pad.l,H-pad.b);ctx.lineTo(W-pad.r,H-pad.b);ctx.stroke();
+  // labels
+  ctx.fillStyle='#9ca3af';ctx.font='9px JetBrains Mono';ctx.textAlign='center';
+  for(let i=0;i<=4;i++){const xv=xMin+i*(xMax-xMin)/4;ctx.fillText(xv.toFixed(1),sx(xv),H-pad.b+14);}
+  ctx.textAlign='right';
+  for(let i=0;i<=4;i++){const yv=yMin+i*(yMax-yMin)/4;ctx.fillText(yv.toFixed(2),pad.l-4,sy(yv)+4);}
+  document.getElementById('gd-out').textContent=
+    `Start: x=${x0}, f(x)=${f(x0).toFixed(4)}\n`+
+    `End after ${steps} steps: x=${x.toFixed(6)}, f(x)=${f(x).toFixed(6)}\n`+
+    `True minimum: x=−1, f(x)=0\n`+
+    `Error: |x − (−1)| = ${Math.abs(x+1).toFixed(6)}`;
+}
+
+/* ── CH3: BAYES CALCULATOR ─────────────────────── */
+function calcBayes(){
+  const pb=parseFloat(document.getElementById('bay-pb').value);
+  const pab=parseFloat(document.getElementById('bay-pab').value);
+  const pabc=parseFloat(document.getElementById('bay-pabc').value);
+  const pbc=1-pb;
+  const pa=pab*pb+pabc*pbc;
+  const pba=(pab*pb)/pa;
+  document.getElementById('bay-out').textContent=
+    `P(B)         = ${pb}\n`+
+    `P(Bᶜ)        = ${pbc.toFixed(4)}\n`+
+    `P(A|B)       = ${pab}  (sensitivity / true positive rate)\n`+
+    `P(A|Bᶜ)      = ${pabc}  (false positive rate)\n`+
+    `\n`+
+    `P(A) [total probability] = ${pab}×${pb} + ${pabc}×${pbc.toFixed(4)}\n`+
+    `               = ${(pab*pb).toFixed(6)} + ${(pabc*pbc).toFixed(6)} = ${pa.toFixed(6)}\n`+
+    `\n`+
+    `P(B|A) [posterior]  = ${(pab*pb).toFixed(6)} / ${pa.toFixed(6)} = ${pba.toFixed(6)}\n`+
+    `P(Bᶜ|A)             = ${(1-pba).toFixed(6)}\n`+
+    `\nInterpretation: even with ${(pab*100).toFixed(0)}% sensitivity, a positive result\nonly has ${(pba*100).toFixed(1)}% chance of being a true positive when prevalence = ${(pb*100).toFixed(1)}%.`;
+}
+
+/* ── CH4: ENTROPY ──────────────────────────────── */
+function calcEntropy(){
+  const p=document.getElementById('ent-p').value.split(',').map(Number);
+  const q=document.getElementById('ent-q').value.split(',').map(Number);
+  const out=document.getElementById('ent-out');
+  if(p.length!==q.length){out.textContent='p and q must have the same length.';return;}
+  const sp=p.reduce((a,b)=>a+b,0), sq=q.reduce((a,b)=>a+b,0);
+  if(Math.abs(sp-1)>0.01||Math.abs(sq-1)>0.01){out.textContent=`Probabilities must sum to 1 (p sums to ${sp.toFixed(3)}, q to ${sq.toFixed(3)}).`;return;}
+  const Hp=-p.reduce((s,pi)=>s+(pi>0?pi*Math.log2(pi):0),0);
+  const Hce=-p.reduce((s,pi,i)=>s+(pi>0&&q[i]>0?pi*Math.log2(q[i]):0),0);
+  const kl=p.reduce((s,pi,i)=>s+(pi>0&&q[i]>0?pi*Math.log(pi/q[i]):0),0);
+  out.textContent=
+    `H(p)           = ${Hp.toFixed(6)} bits  (entropy of true distribution)\n`+
+    `H(p,q)         = ${Hce.toFixed(6)} bits  (cross-entropy — use as loss)\n`+
+    `KL(p ‖ q)      = ${kl.toFixed(6)} nats  (H(p,q) = H(p) + KL in nats)\n`+
+    `\nVerify: H(p) ≤ H(p,q) always — ${Hp.toFixed(6)} ≤ ${Hce.toFixed(6)} ${Hp<=Hce+1e-9?'✓':'✗'}`;
+}
+
+/* ── CH5: LINEAR REGRESSION (click canvas) ─────── */
+let lrPoints=[];
+function initLR(){
+  const canvas=document.getElementById('lr-canvas');
+  if(!canvas._inited){
+    canvas.addEventListener('click',e=>{
+      const r=canvas.getBoundingClientRect();
+      const scaleX=canvas.width/r.width, scaleY=canvas.height/r.height;
+      const cx=(e.clientX-r.left)*scaleX, cy=(e.clientY-r.top)*scaleY;
+      lrPoints.push({x:cx,y:cy});
+      drawLR();
+    });
+    canvas._inited=true;
+  }
+  drawLR();
+}
+function drawLR(w0,w1){
+  const canvas=document.getElementById('lr-canvas');
+  const ctx=canvas.getContext('2d');
+  const W=canvas.width,H=canvas.height;
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle='#e5e5e0';ctx.lineWidth=1;
+  for(let i=0;i<=10;i++){const x=i*W/10;ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+  for(let i=0;i<=8;i++){const y=i*H/8;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+  lrPoints.forEach(p=>{ctx.beginPath();ctx.arc(p.x,p.y,5,0,Math.PI*2);ctx.fillStyle='#1a1a5e';ctx.fill();});
+  if(w0!==undefined&&w1!==undefined){
+    ctx.strokeStyle='#c0392b';ctx.lineWidth=2.5;ctx.setLineDash([]);
+    ctx.beginPath();ctx.moveTo(0,w0);ctx.lineTo(W,w0+w1*W);ctx.stroke();
+  }
+}
+function fitLR(){
+  if(lrPoints.length<2){document.getElementById('lr-out').textContent='Add at least 2 points.';return;}
+  const n=lrPoints.length;
+  const xs=lrPoints.map(p=>p.x), ys=lrPoints.map(p=>p.y);
+  const mx=xs.reduce((a,b)=>a+b,0)/n, my=ys.reduce((a,b)=>a+b,0)/n;
+  const sxy=xs.reduce((s,x,i)=>s+(x-mx)*(ys[i]-my),0);
+  const sxx=xs.reduce((s,x)=>s+(x-mx)**2,0);
+  const w1=sxy/sxx, w0=my-w1*mx;
+  const yhat=xs.map(x=>w0+w1*x);
+  const ssr=ys.reduce((s,y,i)=>s+(y-yhat[i])**2,0);
+  const sst=ys.reduce((s,y)=>s+(y-my)**2,0);
+  const r2=1-ssr/sst;
+  const rmse=Math.sqrt(ssr/n);
+  drawLR(w0,w1);
+  // Map to intuitive range (canvas coords: y increases downward)
+  document.getElementById('lr-out').textContent=
+    `n = ${n} points\n`+
+    `slope (β₁) = ${w1.toFixed(4)}\n`+
+    `intercept  = ${w0.toFixed(4)}\n`+
+    `RMSE       = ${rmse.toFixed(4)}  (canvas pixels)\n`+
+    `R²         = ${r2.toFixed(6)}`;
+}
+function clearLR(){lrPoints=[];drawLR();document.getElementById('lr-out').textContent='Canvas cleared. Click to add new points.';}
+
+/* ── CH6: SIGMOID & SOFTMAX ────────────────────── */
+function calcSigSoft(){
+  const z=parseFloat(document.getElementById('sig-z').value);
+  const logits=document.getElementById('sm-z').value.split(',').map(Number);
+  const sig=sigmoid(z);
+  const dsig=sig*(1-sig);
+  const sm=softmax(logits);
+  document.getElementById('sigsm-out').textContent=
+    `Sigmoid σ(${z}) = ${sig.toFixed(8)}\n`+
+    `σ′(${z})        = σ(1−σ) = ${dsig.toFixed(8)}\n`+
+    `\n`+
+    `Softmax([${logits.join(',')}]):\n`+
+    logits.map((z,i)=>`  class ${i}: exp(${z})/Σ = ${sm[i].toFixed(6)}`).join('\n')+
+    `\n  Sum = ${sm.reduce((a,b)=>a+b,0).toFixed(6)} (must be 1)`;
+}
+
+/* ── CH6: CONFUSION MATRIX ─────────────────────── */
+function calcCM(){
+  const tp=+document.getElementById('cm-tp').value;
+  const fp=+document.getElementById('cm-fp').value;
+  const fn=+document.getElementById('cm-fn').value;
+  const tn=+document.getElementById('cm-tn').value;
+  const tot=tp+fp+fn+tn;
+  const acc=(tp+tn)/tot, prec=tp/(tp+fp), rec=tp/(tp+fn);
+  const f1=2*prec*rec/(prec+rec);
+  document.getElementById('cm-out').textContent=
+    `Confusion Matrix:\n`+
+    `             Pred +   Pred −\n`+
+    `  Actual +   TP=${tp.toString().padStart(4)}   FN=${fn.toString().padStart(4)}\n`+
+    `  Actual −   FP=${fp.toString().padStart(4)}   TN=${tn.toString().padStart(4)}\n`+
+    `\n`+
+    `Accuracy   = (TP+TN)/Total = ${acc.toFixed(4)}\n`+
+    `Precision  = TP/(TP+FP)   = ${prec.toFixed(4)}\n`+
+    `Recall     = TP/(TP+FN)   = ${rec.toFixed(4)}\n`+
+    `F1 Score   = 2·P·R/(P+R) = ${f1.toFixed(4)}\n`+
+    `Specificity= TN/(TN+FP)  = ${(tn/(tn+fp)).toFixed(4)}`;
+}
+
+/* ── CH7: CROSS-VALIDATION ─────────────────────── */
+function drawCV(){
+  const n=parseInt(document.getElementById('cv-n').value)||20;
+  const k=parseInt(document.getElementById('cv-k').value)||5;
+  const canvas=document.getElementById('cv-canvas');
+  const ctx=canvas.getContext('2d');
+  const W=canvas.width,H=canvas.height;
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
+  const colors=['#1a1a5e','#c0392b','#0d7377','#d4a017','#6b21a8','#0369a1','#166534','#7c2d12','#1e3a5f','#4a1942'];
+  const cellW=(W-120)/n, cellH=24, startX=110, startY=20;
+  // fold rows
+  for(let fold=0;fold<k;fold++){
+    ctx.fillStyle='#9ca3af';ctx.font='bold 10px DM Sans';ctx.textAlign='right';
+    ctx.fillText(`Fold ${fold+1}`,startX-6,startY+fold*(cellH+6)+16);
+    for(let i=0;i<n;i++){
+      const isVal=Math.floor(i*k/n)===fold;
+      ctx.fillStyle=isVal?colors[fold%colors.length]:'#e5e7eb';
+      ctx.fillRect(startX+i*cellW,startY+fold*(cellH+6),cellW-2,cellH);
+    }
+  }
+  // legend
+  ctx.fillStyle='#6b7280';ctx.font='10px DM Sans';ctx.textAlign='left';
+  ctx.fillRect(startX,startY+k*(cellH+6)+8,14,14);ctx.fillStyle='#c0392b';ctx.fillRect(startX,startY+k*(cellH+6)+8,14,14);
+  ctx.fillStyle='#6b7280';ctx.fillText('Validation',startX+18,startY+k*(cellH+6)+19);
+  ctx.fillStyle='#e5e7eb';ctx.fillRect(startX+90,startY+k*(cellH+6)+8,14,14);ctx.strokeStyle='#d1d5db';ctx.lineWidth=1;ctx.strokeRect(startX+90,startY+k*(cellH+6)+8,14,14);
+  ctx.fillStyle='#6b7280';ctx.fillText('Training',startX+108,startY+k*(cellH+6)+19);
+  document.getElementById('cv-out').textContent=
+    `${n} samples ÷ ${k} folds → each fold has ≈${Math.round(n/k)} validation samples and ≈${n-Math.round(n/k)} training samples\n`+
+    `Total fits: ${k}    Validation samples per fit: ~${Math.round(n/k)} (${(100/k).toFixed(1)}%)`;
+}
+
+/* ── CH8: ACTIVATION FUNCTIONS ─────────────────── */
+function drawActivation(){
+  const fn=document.getElementById('act-fn')?.value||'relu';
+  const showDeriv=document.getElementById('act-deriv')?.value==='yes';
+  const canvas=document.getElementById('act-canvas');
+  if(!canvas)return;
+  const ctx=canvas.getContext('2d');
+  const W=canvas.width,H=canvas.height;
+  const pad={t:20,r:20,b:36,l:52};
+  const iW=W-pad.l-pad.r,iH=H-pad.t-pad.b;
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
+  const xMin=-4,xMax=4,yMin=-1.5,yMax=1.5;
+  const sx=v=>pad.l+(v-xMin)/(xMax-xMin)*iW;
+  const sy=v=>pad.t+iH-(v-yMin)/(yMax-yMin)*iH;
+  const fns={sigmoid,relu,tanh:tanhF,leaky,softplus};
+  const derivs={
+    sigmoid:x=>{const s=sigmoid(x);return s*(1-s);},
+    relu:x=>x>=0?1:0,
+    tanh:x=>1-Math.tanh(x)**2,
+    leaky:x=>x>=0?1:0.01,
+    softplus:x=>sigmoid(x)
+  };
+  // grid
+  ctx.strokeStyle='#e5e5e0';ctx.lineWidth=1;
+  for(let x=xMin;x<=xMax;x++){ctx.beginPath();ctx.moveTo(sx(x),pad.t);ctx.lineTo(sx(x),H-pad.b);ctx.stroke();}
+  for(let y=yMin;y<=yMax;y+=0.5){ctx.beginPath();ctx.moveTo(pad.l,sy(y));ctx.lineTo(W-pad.r,sy(y));ctx.stroke();}
+  // zero axes
+  ctx.strokeStyle='#9ca3af';ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.moveTo(pad.l,sy(0));ctx.lineTo(W-pad.r,sy(0));ctx.stroke();
+  ctx.beginPath();ctx.moveTo(sx(0),pad.t);ctx.lineTo(sx(0),H-pad.b);ctx.stroke();
+  // function
+  const pts=200;
+  ctx.strokeStyle='#1a1a5e';ctx.lineWidth=2.5;ctx.setLineDash([]);
+  ctx.beginPath();
+  for(let i=0;i<=pts;i++){const x=xMin+(xMax-xMin)*i/pts;const y=fns[fn](x);i===0?ctx.moveTo(sx(x),sy(Math.max(yMin,Math.min(yMax,y)))):ctx.lineTo(sx(x),sy(Math.max(yMin,Math.min(yMax,y))));}
+  ctx.stroke();
+  // derivative
+  if(showDeriv){
+    ctx.strokeStyle='#c0392b';ctx.lineWidth=1.8;ctx.setLineDash([5,4]);
+    ctx.beginPath();
+    for(let i=0;i<=pts;i++){const x=xMin+(xMax-xMin)*i/pts;const y=derivs[fn](x);i===0?ctx.moveTo(sx(x),sy(Math.max(yMin,Math.min(yMax,y)))):ctx.lineTo(sx(x),sy(Math.max(yMin,Math.min(yMax,y))));}
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  // axes
+  ctx.strokeStyle='#1a1a2e';ctx.lineWidth=1.5;ctx.setLineDash([]);
+  ctx.beginPath();ctx.moveTo(pad.l,pad.t);ctx.lineTo(pad.l,H-pad.b);ctx.lineTo(W-pad.r,H-pad.b);ctx.stroke();
+  ctx.fillStyle='#9ca3af';ctx.font='9px JetBrains Mono';ctx.textAlign='center';
+  for(let x=xMin;x<=xMax;x++){ctx.fillText(x,sx(x),H-pad.b+14);}
+  ctx.textAlign='right';
+  for(let y=yMin;y<=yMax;y+=0.5){ctx.fillText(y.toFixed(1),pad.l-4,sy(y)+4);}
+  // legend
+  ctx.font='10px DM Sans';ctx.textAlign='left';
+  ctx.fillStyle='#1a1a5e';ctx.fillText(`f(z) = ${fn}`,pad.l+4,pad.t+14);
+  if(showDeriv){ctx.fillStyle='#c0392b';ctx.fillText("f′(z) (dashed)",pad.l+120,pad.t+14);}
+  // info
+  const x0=0;
+  document.getElementById('act-out').textContent=
+    `At z=0: f(0)=${fns[fn](0).toFixed(4)},  f′(0)=${derivs[fn](0).toFixed(4)}\n`+
+    `At z=1: f(1)=${fns[fn](1).toFixed(4)},  f′(1)=${derivs[fn](1).toFixed(4)}\n`+
+    `At z=−1: f(−1)=${fns[fn](-1).toFixed(4)},  f′(−1)=${derivs[fn](-1).toFixed(4)}`;
+}
+
+/* ── CH9: SST DECOMPOSITION ────────────────────── */
+function parseGroup(id){ return document.getElementById(id).value.split(',').map(Number).filter(v=>!isNaN(v)); }
+
+function calcSST(){
+  const g1=parseGroup('ss-g1'), g2=parseGroup('ss-g2'), g3=parseGroup('ss-g3');
+  const groups=[g1,g2,g3].filter(g=>g.length>0);
+  if(groups.length<2){document.getElementById('ss-out').textContent='Enter at least 2 groups.';return;}
+  const all=groups.flat();
+  const n=all.length, k=groups.length;
+  const gm=all.reduce((a,b)=>a+b,0)/n;
+  const SST=all.reduce((s,y)=>s+(y-gm)**2,0);
+  const groupMeans=groups.map(g=>g.reduce((a,b)=>a+b,0)/g.length);
+  const SSB=groups.reduce((s,g,j)=>s+g.length*(groupMeans[j]-gm)**2,0);
+  const SSW=groups.reduce((s,g,j)=>s+g.reduce((ss,y)=>ss+(y-groupMeans[j])**2,0),0);
+  const dfB=k-1, dfW=n-k;
+  const MSB=SSB/dfB, MSW=SSW/dfW;
+  const F=MSB/MSW;
+  // Draw bar chart: SST, SSB, SSW
+  const canvas=document.getElementById('ss-canvas');
+  const ctx=canvas.getContext('2d');
+  const W=canvas.width, H=canvas.height;
+  ctx.fillStyle='#fff'; ctx.fillRect(0,0,W,H);
+  const bars=[{label:'SST',val:SST,color:'#1a1a5e'},{label:'SSB\n(between)',val:SSB,color:'#c0392b'},{label:'SSW\n(within)',val:SSW,color:'#0d7377'},{label:'SSB+SSW',val:SSB+SSW,color:'#d4a017'}];
+  const maxV=SST*1.15, pad={t:20,r:20,b:50,l:60};
+  const bW=Math.floor((W-pad.l-pad.r)/bars.length*0.55);
+  const gap=(W-pad.l-pad.r)/bars.length;
+  const iH=H-pad.t-pad.b;
+  const sy=v=>pad.t+iH-(v/maxV)*iH;
+  // grid line at SST
+  ctx.strokeStyle='#e5e5e0'; ctx.lineWidth=1; ctx.setLineDash([4,3]);
+  ctx.beginPath(); ctx.moveTo(pad.l,sy(SST)); ctx.lineTo(W-pad.r,sy(SST)); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle='#9ca3af'; ctx.font='9px JetBrains Mono'; ctx.textAlign='right';
+  ctx.fillText('SST='+SST.toFixed(1),pad.l-3,sy(SST)+4);
+  bars.forEach((b,i)=>{
+    const x=pad.l+i*gap+(gap-bW)/2;
+    const bH=iH*(b.val/maxV);
+    ctx.fillStyle=b.color+'cc';
+    ctx.fillRect(x,sy(b.val),bW,bH);
+    ctx.fillStyle=b.color;
+    ctx.font='bold 10px DM Sans'; ctx.textAlign='center';
+    ctx.fillText(b.val.toFixed(1),x+bW/2,sy(b.val)-5);
+    ctx.fillStyle='#374151'; ctx.font='9px DM Sans';
+    b.label.split('\n').forEach((line,li)=>ctx.fillText(line,x+bW/2,H-pad.b+14+li*12));
+  });
+  ctx.strokeStyle='#1a1a2e'; ctx.lineWidth=1.5;
+  ctx.beginPath(); ctx.moveTo(pad.l,pad.t); ctx.lineTo(pad.l,H-pad.b); ctx.lineTo(W-pad.r,H-pad.b); ctx.stroke();
+  document.getElementById('ss-out').textContent=
+    `Groups: ${groups.map((g,j)=>`G${j+1}=[${g.join(',')}] mean=${groupMeans[j].toFixed(3)}`).join('  |  ')}\n`+
+    `Grand mean ȳ = ${gm.toFixed(6)},  n = ${n},  k = ${k}\n\n`+
+    `SST = ${SST.toFixed(6)}   (total diversity)\n`+
+    `SSB = ${SSB.toFixed(6)}   (between groups — SST on group means, weighted by nⱼ)\n`+
+    `SSW = ${SSW.toFixed(6)}   (within groups  — SST inside each group, summed)\n`+
+    `SSB + SSW = ${(SSB+SSW).toFixed(6)}  ${Math.abs(SST-SSB-SSW)<1e-6?'✓ Identity holds':'✗'}\n\n`+
+    `ANOVA:  df_B=${dfB}  df_W=${dfW}  MSB=${MSB.toFixed(4)}  MSW=${MSW.toFixed(4)}\n`+
+    `F = MSB/MSW = ${F.toFixed(4)}   ${F>4?'(large F → groups differ significantly)':'(small F → groups are similar)'}`;
+}
+
+/* ── CH9: DISTANCES ────────────────────────────── */
+function calcDistances(){
+  const a=document.getElementById('knn-a').value.split(',').map(Number);
+  const b=document.getElementById('knn-b').value.split(',').map(Number);
+  const p=parseFloat(document.getElementById('knn-p').value)||2;
+  const out=document.getElementById('knn-out');
+  if(a.length!==b.length||a.some(isNaN)||b.some(isNaN)){out.textContent='Vectors must be equal length with valid numbers.';return;}
+  const eucl=Math.sqrt(a.reduce((s,ai,i)=>s+(ai-b[i])**2,0));
+  const manh=a.reduce((s,ai,i)=>s+Math.abs(ai-b[i]),0);
+  const cheb=Math.max(...a.map((ai,i)=>Math.abs(ai-b[i])));
+  const mink=Math.pow(a.reduce((s,ai,i)=>s+Math.pow(Math.abs(ai-b[i]),p),0),1/p);
+  const dot=a.reduce((s,ai,i)=>s+ai*b[i],0);
+  const na=Math.sqrt(a.reduce((s,ai)=>s+ai*ai,0));
+  const nb=Math.sqrt(b.reduce((s,bi)=>s+bi*bi,0));
+  const cosSim=dot/(na*nb), cosDist=1-cosSim;
+  // Draw bar chart of all distances
+  const canvas=document.getElementById('knn-canvas');
+  const ctx=canvas.getContext('2d');
+  const W=canvas.width, H=canvas.height;
+  ctx.fillStyle='#fff'; ctx.fillRect(0,0,W,H);
+  const dists=[
+    {n:'Euclidean\n(L2)',v:eucl,c:'#1a1a5e'},
+    {n:'Manhattan\n(L1)',v:manh,c:'#c0392b'},
+    {n:'Chebyshev\n(L∞)',v:cheb,c:'#0d7377'},
+    {n:`Minkowski\n(p=${p})`,v:mink,c:'#d4a017'},
+    {n:'Cosine\ndist',v:cosDist,c:'#7c3aed'},
+  ];
+  const maxV=Math.max(...dists.map(d=>d.v))*1.2||1;
+  const pad={t:16,r:16,b:50,l:52};
+  const bW=Math.floor((W-pad.l-pad.r)/dists.length*0.55);
+  const gap=(W-pad.l-pad.r)/dists.length;
+  const iH=H-pad.t-pad.b;
+  dists.forEach((d,i)=>{
+    const x=pad.l+i*gap+(gap-bW)/2;
+    const bH=iH*(d.v/maxV);
+    ctx.fillStyle=d.c+'cc';
+    ctx.fillRect(x,pad.t+iH-bH,bW,bH);
+    ctx.fillStyle=d.c; ctx.font='bold 9px DM Sans'; ctx.textAlign='center';
+    ctx.fillText(d.v.toFixed(3),x+bW/2,pad.t+iH-bH-4);
+    ctx.fillStyle='#374151'; ctx.font='8px DM Sans';
+    d.n.split('\n').forEach((line,li)=>ctx.fillText(line,x+bW/2,H-pad.b+13+li*11));
+  });
+  ctx.strokeStyle='#1a1a2e'; ctx.lineWidth=1.5;
+  ctx.beginPath(); ctx.moveTo(pad.l,pad.t); ctx.lineTo(pad.l,H-pad.b); ctx.lineTo(W-pad.r,H-pad.b); ctx.stroke();
+  // y labels
+  ctx.fillStyle='#9ca3af'; ctx.font='9px JetBrains Mono'; ctx.textAlign='right';
+  for(let i=0;i<=4;i++){const v=maxV*i/4; ctx.fillText(v.toFixed(1),pad.l-3,pad.t+iH-i*iH/4+4);}
+  out.textContent=
+    `a = [${a.join(', ')}]\nb = [${b.join(', ')}]\n\n`+
+    `Euclidean   (L2):  ${eucl.toFixed(6)}\n`+
+    `Manhattan   (L1):  ${manh.toFixed(6)}\n`+
+    `Chebyshev   (L∞):  ${cheb.toFixed(6)}\n`+
+    `Minkowski (p=${p}):  ${mink.toFixed(6)}\n`+
+    `Cosine similarity: ${cosSim.toFixed(6)}  →  Cosine distance: ${cosDist.toFixed(6)}\n\n`+
+    `Minkowski p=1 → Manhattan ✓   p=2 → Euclidean ✓   p→∞ → Chebyshev`;
+}
+
+/* ── CH9: BOOTSTRAP 0.632 ──────────────────────── */
+function runBootstrap(){
+  const n=parseInt(document.getElementById('bs-n').value)||20;
+  const B=parseInt(document.getElementById('bs-b').value)||500;
+  // Simulate B bootstrap samples, track fraction of unique obs in each
+  const fracs=[];
+  for(let b=0;b<B;b++){
+    const seen=new Set();
+    for(let i=0;i<n;i++) seen.add(Math.floor(Math.random()*n));
+    fracs.push(seen.size/n);
+  }
+  const meanFrac=fracs.reduce((a,b)=>a+b,0)/B;
+  const theoretical=1-Math.pow(1-1/n,n);
+  const limit=1-1/Math.E;
+  // Draw histogram of fracs
+  const canvas=document.getElementById('bs-canvas');
+  const ctx=canvas.getContext('2d');
+  const W=canvas.width, H=canvas.height;
+  ctx.fillStyle='#fff'; ctx.fillRect(0,0,W,H);
+  const pad={t:20,r:20,b:40,l:52};
+  const iW=W-pad.l-pad.r, iH=H-pad.t-pad.b;
+  // histogram bins from 0.4 to 1.0
+  const nBins=20, lo=0.40, hi=1.0;
+  const bins=Array(nBins).fill(0);
+  fracs.forEach(f=>{const bi=Math.min(nBins-1,Math.floor((f-lo)/(hi-lo)*nBins)); if(bi>=0)bins[bi]++;});
+  const maxCount=Math.max(...bins);
+  const sx=v=>pad.l+(v-lo)/(hi-lo)*iW;
+  const sy=v=>pad.t+iH-(v/maxCount)*iH;
+  // bars
+  bins.forEach((count,i)=>{
+    const x=sx(lo+i*(hi-lo)/nBins);
+    const bW=iW/nBins-1;
+    const bH=iH*(count/maxCount);
+    ctx.fillStyle='rgba(26,26,94,0.7)';
+    ctx.fillRect(x,pad.t+iH-bH,bW,bH);
+  });
+  // vertical lines
+  [[meanFrac,'#c0392b','simulated mean'],[theoretical,'#0d7377','theoretical'],[limit,'#d4a017','1−1/e (∞ limit)']].forEach(([v,col,label])=>{
+    ctx.strokeStyle=col; ctx.lineWidth=2; ctx.setLineDash([5,3]);
+    ctx.beginPath(); ctx.moveTo(sx(v),pad.t); ctx.lineTo(sx(v),H-pad.b); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle=col; ctx.font='bold 9px DM Sans'; ctx.textAlign='center';
+    ctx.fillText(v.toFixed(3),sx(v),pad.t+10);
+  });
+  // axes
+  ctx.strokeStyle='#1a1a2e'; ctx.lineWidth=1.5; ctx.setLineDash([]);
+  ctx.beginPath(); ctx.moveTo(pad.l,pad.t); ctx.lineTo(pad.l,H-pad.b); ctx.lineTo(W-pad.r,H-pad.b); ctx.stroke();
+  ctx.fillStyle='#9ca3af'; ctx.font='9px JetBrains Mono'; ctx.textAlign='center';
+  for(let v=0.4;v<=1.0;v+=0.1) ctx.fillText(v.toFixed(1),sx(v),H-pad.b+14);
+  document.getElementById('bs-out').textContent=
+    `n = ${n},  B = ${B} bootstrap samples\n\n`+
+    `Theoretical: P(obs appears) = 1−(1−1/${n})^${n} = ${theoretical.toFixed(6)}\n`+
+    `Limit as n→∞:  1 − 1/e          = ${limit.toFixed(6)}\n`+
+    `Simulated mean fraction          = ${meanFrac.toFixed(6)}\n\n`+
+    `→ Each bootstrap sample uses ≈ ${(theoretical*100).toFixed(1)}% of the data\n`+
+    `→ ≈ ${((1-theoretical)*100).toFixed(1)}% are Out-of-Bag (OOB) — free validation set\n\n`+
+    `.632 estimator: err = 0.368×err_train + 0.632×err_OOB\n`+
+    `(weights = OOB fraction and in-bag fraction respectively)`;
+}
+
+/* ── CH2: SVM / KKT CALCULATOR ─────────────────── */
+function calcSVM(){
+  const a=document.getElementById('svm-a').value.split(',').map(Number);
+  const b=document.getElementById('svm-b').value.split(',').map(Number);
+  const ker=document.getElementById('svm-ker').value;
+  const param=parseFloat(document.getElementById('svm-param').value)||1;
+  const w=document.getElementById('svm-w').value.split(',').map(Number);
+  if(a.some(isNaN)||b.some(isNaN)){document.getElementById('svm-out').textContent='Invalid input';return;}
+
+  function dot(u,v){return u.reduce((s,ui,i)=>s+ui*v[i],0);}
+  function norm2(v){return Math.sqrt(v.reduce((s,vi)=>s+vi*vi,0));}
+
+  let K, kDesc;
+  if(ker==='linear'){
+    K=dot(a,b); kDesc=`K(a,b) = aᵀb = ${K.toFixed(6)}`;
+  } else if(ker==='rbf'){
+    const d2=a.reduce((s,ai,i)=>s+(ai-b[i])**2,0);
+    K=Math.exp(-d2/(2*param*param));
+    kDesc=`K(a,b) = exp(−‖a−b‖²/2σ²) = exp(−${d2.toFixed(4)}/${(2*param*param).toFixed(4)}) = ${K.toFixed(8)}`;
+  } else {
+    K=Math.pow(1+dot(a,b),param);
+    kDesc=`K(a,b) = (1+aᵀb)ᵈ = (1+${dot(a,b)})^${param} = ${K.toFixed(6)}`;
+  }
+
+  const wNorm=norm2(w);
+  const margin=wNorm>0?2/wNorm:Infinity;
+
+  // Draw: show the 3 kernel values + margin as bars
+  const canvas=document.getElementById('svm-canvas');
+  const ctx=canvas.getContext('2d');
+  const W=canvas.width,H=canvas.height;
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
+  const pad={t:20,r:20,b:50,l:60};
+  const iW=W-pad.l-pad.r,iH=H-pad.t-pad.b;
+
+  // Draw the SVM geometry schematically
+  ctx.strokeStyle='#e5e5e0';ctx.lineWidth=1;
+  for(let y=pad.t;y<H-pad.b;y+=30){ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(W-pad.r,y);ctx.stroke();}
+
+  // Decision boundary (vertical centre)
+  const cx=pad.l+iW/2;
+  ctx.strokeStyle='#1a1a2e';ctx.lineWidth=2.5;ctx.setLineDash([]);
+  ctx.beginPath();ctx.moveTo(cx,pad.t+10);ctx.lineTo(cx,H-pad.b-10);ctx.stroke();
+  ctx.fillStyle='#1a1a2e';ctx.font='bold 10px DM Sans';ctx.textAlign='center';
+  ctx.fillText('decision boundary  w·x+b=0',cx,pad.t+8);
+
+  // Margin lines
+  const marginPx=Math.min(iW*0.25, 120);
+  ctx.strokeStyle='#c0392b';ctx.lineWidth=1.5;ctx.setLineDash([5,4]);
+  ctx.beginPath();ctx.moveTo(cx-marginPx,pad.t+20);ctx.lineTo(cx-marginPx,H-pad.b);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(cx+marginPx,pad.t+20);ctx.lineTo(cx+marginPx,H-pad.b);ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Margin label
+  ctx.strokeStyle='#c0392b';ctx.lineWidth=1;
+  const arrowY=H-pad.b-20;
+  ctx.beginPath();ctx.moveTo(cx-marginPx,arrowY);ctx.lineTo(cx+marginPx,arrowY);ctx.stroke();
+  ctx.fillStyle='#c0392b';ctx.font='bold 9px DM Sans';ctx.textAlign='center';
+  ctx.fillText('margin = 2/‖w‖ = '+margin.toFixed(3),(cx-marginPx+cx+marginPx)/2,arrowY-4);
+
+  // +1 / -1 class labels
+  ctx.fillStyle='#1a1a5e';ctx.font='bold 11px DM Sans';ctx.textAlign='center';
+  ctx.fillText('Class +1',cx+iW*0.35,H/2);
+  ctx.fillStyle='#c0392b';
+  ctx.fillText('Class −1',cx-iW*0.35,H/2);
+
+  // Support vectors (dots on margin lines)
+  [[cx+marginPx,H/2-25,'#1a1a5e'],[cx+marginPx,H/2+25,'#1a1a5e'],[cx-marginPx,H/2,'#c0392b']].forEach(([x,y,col])=>{
+    ctx.beginPath();ctx.arc(x,y,7,0,Math.PI*2);ctx.fillStyle=col+'99';ctx.fill();
+    ctx.strokeStyle=col;ctx.lineWidth=2;ctx.stroke();
+  });
+  ctx.fillStyle='#0d7377';ctx.font='9px DM Sans';ctx.textAlign='left';
+  ctx.fillText('● support vectors (αᵢ > 0)',cx+marginPx+10,H/2);
+
+  // Axes
+  ctx.strokeStyle='#1a1a2e';ctx.lineWidth=1.5;ctx.setLineDash([]);
+
+  document.getElementById('svm-out').textContent=
+    `Input points:  a = [${a.join(', ')}],  b = [${b.join(', ')}]\n`+
+    `Kernel (${ker}): ${kDesc}\n\n`+
+    `Weight vector w = [${w.join(', ')}]\n`+
+    `‖w‖ = ${wNorm.toFixed(6)}\n`+
+    `Margin = 2/‖w‖ = ${margin.toFixed(6)}\n\n`+
+    `KKT complementary slackness:\n`+
+    `  Support vectors: αᵢ > 0  →  yᵢ(wᵀxᵢ+b) = 1  (on the margin)\n`+
+    `  Interior points: αᵢ = 0  →  yᵢ(wᵀxᵢ+b) > 1  (don't affect w)\n\n`+
+    `w = Σᵢ αᵢyᵢxᵢ  →  classifier is a weighted sum of support vectors only`;
+}
+
+/* ── INIT ──────────────────────────────────────── */
+buildTOC();
+buildSidebar();
+setTimeout(()=>{drawActivation();},200);
+</script>
+</body>
+</html>
